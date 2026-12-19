@@ -48,3 +48,18 @@ mock live feedback, not a screenshot of a working Windows VST3.
 NOT YET TESTED: actual DPF VST3 v0.3.0 build or host delivery of output
 parameters, editor state, MIDI audition and fast WAV export in Cubase.
 Confirm all of these in the target DAW before publishing.
+
+RAVE93 Native v0.3.0 - Physical Cubase validation
+
+PASS: Custom interface
+PASS: Live MIDI chord display
+PASS: Overlapping chord voicings
+PASS: Preset selection and sound controls
+PASS: Project settings restored
+PASS: Independent plugin instances
+PASS: Offline WAV export
+PASS: No stuck notes on transport stop
+
+Tested source: c0a5783f0175abc09f2334442c43cd9d41d295d9
+Tested SHA256: D8CFE7AB86825D7C5A737C463075F4B96A0A758393C0FC8825E31A95D479498E
+

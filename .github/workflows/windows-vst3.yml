@@ -32,7 +32,9 @@ jobs:
           ctest --test-dir build-core --output-on-failure
       - name: Fetch DPF and record exact revision
         run: |
-          git clone --recursive https://github.com/DISTRHO/DPF.git DPF
+          git clone https://github.com/DISTRHO/DPF.git DPF
+          git -C DPF checkout --detach 4238e1c7f0351bbe488d79f0899c540543ac7583
+          git -C DPF submodule update --init --recursive
           git -C DPF rev-parse HEAD
           git -C DPF submodule status --recursive
       - name: Build native instrument
