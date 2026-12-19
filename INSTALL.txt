@@ -1,0 +1,14 @@
+RAVE 93 NATIVE VST3 — PRIVATE PROTOTYPE 0.1.0 / WINDOWS X64
+
+Not a shipping release. Do not distribute this unsigned prototype publicly.
+Close Cubase. Unzip the artifact. Copy the WHOLE directory RAVE93Native.vst3
+(including Contents) into C:\Program Files\Common Files\VST3.
+Windows may ask for administrator approval.
+Restart Cubase and use Studio > VST Plug-in Manager to rescan if necessary.
+Add an Instrument Track and look for RAVE 93 by Ross Fader.
+This version uses the host's generic parameter editor, not a custom editor.
+Select Factory Preset from 0 to 159. If labels are not shown, compare README.
+Play MIDI, save/reload the project, then export WAV with Real Time Export OFF.
+Do not delete or overwrite the other FM-1 emulator or your hardware firmware.
+If Cubase blocks the plug-in, check its log and report the error rather than bypassing security.
+To uninstall, close Cubase and delete only the RAVE93Native.vst3 directory.

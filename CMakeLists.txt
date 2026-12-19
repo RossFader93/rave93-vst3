@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.16)
+project(RAVE93Native VERSION 0.1.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+option(RAVE93_BUILD_VST3 "Build the VST3 plugin using DISTRHO Plugin Framework" ON)
+add_executable(rave93-engine-test src/engine.cpp tests/engine_test.cpp)
+# Keep assertions active in optimized builds: these are the offline-render gates.
+if(MSVC)
+  target_compile_options(rave93-engine-test PRIVATE /UNDEBUG)
+else()
+  target_compile_options(rave93-engine-test PRIVATE -UNDEBUG)
+endif()
+enable_testing()
+add_test(NAME native-engine COMMAND rave93-engine-test)
+if(RAVE93_BUILD_VST3)
+  if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/DPF/CMakeLists.txt")
+    message(FATAL_ERROR "Clone DPF recursively into ./DPF (see README.md).")
+  endif()
+  add_subdirectory(DPF EXCLUDE_FROM_ALL)
+  dpf_add_plugin(RAVE93Native
+    TARGETS vst3
+    FILES_DSP src/plugin.cpp src/engine.cpp)
+  target_include_directories(RAVE93Native PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  if(MINGW)
+    # Avoid requiring a separate MinGW runtime on a musician's computer.
+    target_link_options(RAVE93Native-vst3 PRIVATE -static -static-libgcc -static-libstdc++)
+  endif()
+endif()

@@ -1,0 +1,18 @@
+# Licensing and attribution
+
+Native RAVE 93 prototype, GPL-3.0-only. The original firmware is
+https://github.com/RossFader93/rave93 by Ross Fader; it is based on
+FOMA (https://github.com/konsumer/foma), Felucca, SLOOP and Dinghy.
+The PCM data, preset definitions, motion and analogue wave tables, and
+sustain loop metadata are ported directly from RAVE 93 v1.2.0; see the
+original repository's SOUND_LIBRARY.md for sound provenance. The note
+increment helper is adapted from FOMA platform/common.c. The source and
+notice remain available under the original GPL. No M-VAVE proprietary
+firmware, factory ROM, or external samples are bundled.
+
+The DAW wrapper uses the DISTRHO Plugin Framework
+(https://github.com/DISTRHO/DPF), under its own permissive licence terms.
+The Windows build records the exact DPF commit and recursive submodule
+revisions. Retain the applicable dependency licence notices and complete
+corresponding source when preparing any public binary distribution.
+This private prototype is not a public distribution package.

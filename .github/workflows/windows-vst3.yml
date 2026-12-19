@@ -1,0 +1,61 @@
+name: Native VST3 prototype (Windows x64)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-binutils
+      - name: Run native engine tests before fetching wrapper
+        run: |
+          cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVE93_BUILD_VST3=OFF
+          cmake --build build-core
+          ctest --test-dir build-core --output-on-failure
+      - name: Fetch DPF and record exact revision
+        run: |
+          git clone --recursive https://github.com/DISTRHO/DPF.git DPF
+          git -C DPF rev-parse HEAD
+          git -C DPF submodule status --recursive
+      - name: Build native instrument
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target RAVE93Native-vst3
+      - name: Verify Windows x64 bundle and package test artifact
+        run: |
+          test -f build/bin/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3
+          mkdir -p dist
+          cp -r build/bin/RAVE93Native.vst3 dist/
+          cp README.md LICENSE LICENSING.md INSTALL.txt PRESETS.md TEST_RESULTS.txt dist/
+          git rev-parse HEAD > dist/BUILD_SOURCE_COMMIT.txt
+          git -C DPF rev-parse HEAD > dist/DPF_REVISION.txt
+          git -C DPF submodule status --recursive >> dist/DPF_REVISION.txt
+          find DPF -maxdepth 1 -iname 'license*' -exec cp {} dist/DPF-LICENSE.txt \;
+          objdump -p dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 | grep 'DLL Name' | tee dist/DEPENDENCIES.txt
+          if grep -Ei 'DLL Name: (libgcc_s.*|libstdc\+\+.*|libwinpthread.*)\.dll' dist/DEPENDENCIES.txt; then
+            echo "Unexpected compiler runtime DLL dependency"; exit 1
+          fi
+          sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAVE93Native-Windows-x64-PROTOTYPE
+          path: dist/
+          if-no-files-found: error

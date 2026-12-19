@@ -1,0 +1,14 @@
+RAVE 93 native core — local Linux validation
+
+PASS all 160 factory sounds produce finite, nonzero stereo audio
+PASS bit-identical offline results across 64/4096-frame blocks at 44.1, 48 and 96 kHz
+PASS independent plugin instances and reset isolation
+PASS velocity, sustain pedal, release and delay-tail decay
+PASS AddressSanitizer and UndefinedBehaviorSanitizer (leak detection disabled in this executor)
+PASS preset 0 exact agreement with firmware, 23040 stereo frames
+PASS preset 12 exact agreement with firmware, 23040 stereo frames
+PASS preset 128 exact agreement with firmware, 23040 stereo frames
+PASS preset 144 exact agreement with firmware, 23040 stereo frames
+
+NOT TESTED: DPF VST3 wrapper compilation, Windows plug-in scanning,
+Cubase state restore, Cubase offline exports. Those checks are the next milestone.

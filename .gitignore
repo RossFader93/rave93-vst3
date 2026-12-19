@@ -1,0 +1,6 @@
+/DPF/
+/build/
+/build-core/
+/dist/
+*.o
+*.exe
