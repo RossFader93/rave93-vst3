@@ -16,3 +16,11 @@ The Windows build records the exact DPF commit and recursive submodule
 revisions. Retain the applicable dependency licence notices and complete
 corresponding source when preparing any public binary distribution.
 This private prototype is not a public distribution package.
+
+## Native editor resources
+The native editor and derived preset catalogue are GPL-3.0-only. Chord
+metadata derives from the original RAVE 93 generator history and current
+factory definitions. The Ross Fader logo is provided by the project owner.
+Embedded ASCII subsets of the DejaVu Sans regular and bold oblique fonts
+are covered by the notices in LICENSES/DejaVu.txt. Retain those notices
+alongside future distributed binaries and source.

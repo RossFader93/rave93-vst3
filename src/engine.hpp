@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include "voice_display.hpp"
 namespace rave93 {
 constexpr int preset_count=160;
 struct MidiEvent { uint32_t frame; uint8_t status, data1, data2; };
@@ -21,6 +22,8 @@ public:
     Stereo next() noexcept;
     void process(float* left, float* right, uint32_t frames,
                  const MidiEvent* events=nullptr, uint32_t count=0) noexcept;
+    // Audio-thread-only observational snapshot of held/sustained, non-ended voices.
+    VoiceFrame displayVoices() const noexcept;
     static const char* presetName(int index) noexcept;
 private:
     struct Impl;

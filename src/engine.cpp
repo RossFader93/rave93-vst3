@@ -9,6 +9,7 @@ namespace rave93 {
 namespace {
 constexpr unsigned SAMPLE_RATE=44100u;
 constexpr int NP=160, PCM_NP=128, SYNTH_NP=32, NVOICE=4, DL=8192;
+static_assert(NVOICE==voice_count,"voice telemetry must match engine polyphony");
 #include "sound_data.inc"
 static int clamp(int x,int lo,int hi){return x<lo?lo:x>hi?hi:x;}
 static int32_t sat16(int32_t x){return clamp(x,-32767,32767);}
@@ -181,6 +182,11 @@ void Engine::process(float* l,float* r,uint32_t frames,const MidiEvent* events,u
   while(e<count&&events&&events[e].frame<=i){midi(events[e].status,events[e].data1,events[e].data2);++e;}
   Stereo v=next();l[i]=v.left;r[i]=v.right;
  }
+}
+VoiceFrame Engine::displayVoices() const noexcept {
+ VoiceFrame out{};
+ for(int j=0;j<NVOICE;++j){const auto& a=impl_->v[j];if(a.active&&a.down)out[j]=encode_voice(a.key&127,a.pn);}
+ return out;
 }
 const char* Engine::presetName(int i) noexcept {return patches[clamp(i,0,NP-1)].name;}
 } // namespace rave93

@@ -1,76 +1,96 @@
 # ROSS FADER // RAVE 93 NATIVE
 
-## Windows x64 VST3 prototype 0.1.0
+## Windows x64 VST3 — private live-chord UI prototype 0.3.0
 
-Private development project separate from the released FM-1 firmware.
-This prototype does not emulate FM-1 hardware and does not load FWSC
-packages. It ports the RAVE 93 synthesis and original factory data into
-an instance-local C++ engine that renders synchronously in the DAW.
+A native DAW instrument separate from the FM-1 firmware and its browser
+emulator. The 0.3.0 update includes the complete custom Ross Fader interface and
+adds MIDI-driven voice feedback. Factory sound data is unchanged. The only
+engine code addition is a read-only snapshot of its four voice slots.
 
-### Implemented
-- All 160 original factory presets, four voices, pad looping, PCM stabs,
-  analogue-style oscillator synthesis, stereo delay and modulation.
-- Note-on, note-off, velocity, MIDI sustain and all-notes-off in the DSP.
-- 44.1 kHz internal DSP, causal linear-rate conversion at other DAW rates.
-- Factory preset selection, gain, and cutoff/attack/release/space offsets
-  through generic host parameters; state intended to be restored by host.
-- No emulation thread, waits, USB or FM-1 hardware.
-- Automatic engine checks before the Windows plugin build.
+### What is included
+- All 160 original factory presets, four voices, pad crossfade sustain,
+  sampled rave chords, analogue chord and bass synthesis, stereo delay
+  and modulation.
+- A 1024 × 760 aqua/pink desktop interface with the supplied Ross Fader logo.
+- Preset categories, searchable names and chord qualities, scrollable list,
+  previous/next and a reference voicing for every preset.
+- Cutoff, attack, release, space and output controls connected to the
+  original six host parameters (including factory preset). Their parameter
+  IDs, ranges, ordering and plugin ID have not changed.
+- Audition keyboard, octave controls and a live chord panel showing up to
+  four held/sustained voices, each with the patch used at note-on.
+- Aqua incoming MIDI keys and pink generated nominal chord pitches, with
+  automatic keyboard octave following when an input note is outside the
+  visible range.
+- Last-trigger fallback for short notes and a C4 factory reference before
+  playing. Five non-automatable output parameters carry voice telemetry;
+  the original six instrument parameters retain their IDs and ranges.
 
-### Not implemented or verified
-- The branded custom interface, preset favourites, increased polyphony,
-  sequencer and DAW tempo sync are later milestones.
-- The external DPF VST3 wrapper has not been compiled here; Windows CI and
-  Cubase testing are required before claiming that the plugin works.
-- The core supports sustain/CC panic; verify their actual VST3 host delivery.
-- Linear sample-rate conversion is an initial implementation, not a
-  production-quality arbitrary-rate anti-aliasing resampler.
-- Offsets are block-updated; per-sample MIDI offsets are handled within the
-  buffer (quantised to the internal sample grid at non-native host rates).
-- No compatibility with FM-1 saved patterns or user-edited patches yet.
+### Chord information
+All presets preserve the original source voicing; no new PCM or synthesis
+behavior was introduced by this update. PRESETS.md gives each patch's source
+intervals, factory tuning and example notes. The sample voicings come from
+the original RAVE 93 v0.2 / v0.3 pad-generator definitions and v0.4 analogue
+stab definitions; historical v0.6 PCM was compared against current data
+and all twelve pad arrays and eight decoded stab arrays matched. Live
+analogue intervals and transposition come directly from factory tables.
+Chord names describe nominal programmed pitches, not detected pitches.
+The actual sound includes drift, detune, modulation, filtering and pitch
+range limits. The display follows MIDI entering the processor, including
+DAW clips and external controllers, rather than analysing audio; the chord
+labels are factory qualities. Clamped transposition / oscillator range limits
+are shown as "limited." Held or sustained voices appear until released,
+stolen, or naturally ended. Release and stereo-delay tails are intentionally
+excluded. The last input remains a reference after every voice is released.
+Delivery of output parameter updates depends on the VST3 host and is
+sampled per processing block; very short overlapping notes may not all
+appear simultaneously. The last MIDI trigger is retained even when a note
+begins and ends within one block. On-screen audition has its own immediate
+local keyboard preview.
+Playing one key already triggers the selected voicing. Bass presets have
+root and sub-octave oscillators, not major/minor chords.
 
-### Build a private Windows test using GitHub Desktop
-1. Create a new PRIVATE repository named rave93-vst3, not rave93.
-2. Extract this archive, copy all contents (including .github) into that
-   new local repository, commit and publish the private repository.
-3. In the repository's Actions tab, run "Native VST3 prototype (Windows x64)"
-   from main. Download the artifact after both tests and build succeed.
-4. Read INSTALL.txt and install only this prototype bundle.
-5. Validate in Cubase before making a new release. The hardware project
-   and Firmware Hub listing do not change.
+### Build a private Windows test
+Use the existing rave93-vst3 repository (NOT the FM-1 firmware repository).
+Make a development branch named native-ui-dev (or use it if it already exists),
+overlay the update archive
+at the repository root and commit all files. Push that branch to the private
+repository. The included workflow builds on main and native-ui-dev.
+Download the RAVE93Native-Windows-x64-CHORD-PROTOTYPE artifact once build/tests
+succeed. Install using INSTALL.txt. Keep the verified 0.1.0 bundle for rollback.
 
 ### Native build from source
-Install a C++17 compiler, CMake, Ninja and Git. For the dependency-free DSP
-test, run:
+Install C++17 compiler, CMake, Ninja and Git. The dependency-free core test:
 
     cmake -S . -B build-core -G Ninja -DRAVE93_BUILD_VST3=OFF
     cmake --build build-core
     ctest --test-dir build-core --output-on-failure
 
-For Windows use MinGW-w64 x64 as in the CI configuration, then:
+For Windows, use MinGW-w64 x64 as in the CI workflow:
 
     git clone --recursive https://github.com/DISTRHO/DPF.git DPF
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
     cmake --build build --target RAVE93Native-vst3
 
-The prototype uses the DPF default branch initially, records the exact
-commit and all submodule revisions in the build artifact, and should
-pin that revision after the first validated Windows build.
+The CI workflow records the DPF commit/submodule revisions and binary
+checksum. Pin the DPF revision after the verified UI build.
 
-### Cubase test
-- Add RAVE 93 as an instrument. Use the generic editor.
-- Test a pad, stab, analogue patch, bass, velocity and release.
-- Open two instances with different presets and check isolation.
-- Save a project, close it, reopen and check the chosen sound.
-- Export WAV at 44.1, 48 and 96 kHz with Real Time Export disabled.
-- Check both output channels, sound, timing, note releases and tails.
+### Testing and limits
+0.1.0's actual MIDI playback and fast offline export were confirmed by the
+project owner in Cubase. Local tests for the unchanged DSP were rerun with
+all 160 patches; see TEST_RESULTS.txt. The custom editor's event handling
+was exercised locally using a mock UI API and the visual layout preview
+is generated from those same draw commands (not a Windows screenshot).
+The actual 0.3.0 DPF/OpenGL wrapper has not yet been built or tested on
+Windows here. Validate host parameter sync, keyboard focus, audition
+routing, desktop scaling, state restoration, MIDI and offline export.
+The mock test is not proof that Cubase forwards VST3 output parameters.
+Validate live chord updates from clips and keyboards, sustain, overlapping
+notes, preset changes, short notes and transport stop in Cubase.
 
-Factory preset indices (zero-based) are listed in PRESETS.md.
-
-### Validation here
-Linux native engine tests passed for every factory preset, 44.1/48/96 kHz
-buffer invariance (64 vs 4096 frames), independent instances, note velocity,
-sustain and tail decay. ASan/UBSan also passed (leak checking unavailable
-in this executor). At 44.1 kHz four representative patches (0, 12, 128,
-144) matched 23,040 stereo frames of the original firmware audio callback
-exactly. These are DSP tests, not a successful Cubase plug-in test.
+No internal sequencer, expanded polyphony, editable chord voicings, preset
+favourites or DAW tempo sync in this update. The core has a 44.1 kHz
+internal rate with causal linear conversion at other rates; this is an early
+resampler, not a production-quality arbitrary-rate anti-aliasing converter.
+Offsets update per audio block. FM-1 saved patterns and edited patches
+are not portable to this native prototype.

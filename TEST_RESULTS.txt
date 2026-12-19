@@ -12,3 +12,39 @@ PASS preset 144 exact agreement with firmware, 23040 stereo frames
 
 NOT TESTED: DPF VST3 wrapper compilation, Windows plug-in scanning,
 Cubase state restore, Cubase offline exports. Those checks are the next milestone.
+
+0.2.0 UI update
+- DSP source and original sound_data.inc are unchanged; local engine tests
+  rerun successfully for all 160 presets, 44.1 / 48 / 96 kHz block invariance,
+  instance isolation, velocity, sustain and delay tail decay.
+- The project owner confirmed MIDI playback and offline export in Cubase
+  with the earlier 0.1.0 build.
+- Checked catalog has 160 entries; decoded eight packed stab PCM arrays
+  match historical clean v0.6 PCM exactly; twelve sampled pad arrays match.
+- Local mock UI test passed: category browse, chord search, preset selection,
+  cutoff editing and reset, output change, audition note-on and note-off
+  and host preset callback. Visual preview generated from editor draw calls.
+- NOT YET TESTED: actual 0.2.0 DPF build, Windows OpenGL display or fonts,
+  Cubase automation/state restore, MIDI and audition transport, high DPI,
+  fast export with the new editor. Test in Cubase before shipping.
+
+
+0.3.0 live chord tracking
+PASS every one of 20,480 MIDI note / preset combinations; verified names,
+     transpose, voicing intervals, encoding, invalid input and range limits.
+PASS two and four overlapping voices, original patch retention after changes,
+     note-off / velocity-zero, sustain, reset controllers and panic, separate
+     MIDI channels, repeat notes, voice stealing and natural sample ending.
+PASS all existing engine tests rerun against the added read-only snapshot.
+PASS original vs 0.3.0 engine: identical stereo float audio fingerprint for
+     all 160 patches at 44.1/48/96 kHz, 8192 host frames per patch/rate.
+     Both FNV-style 64-bit fingerprints: 47fd08c9fc46503d.
+PASS mock editor: live and last-trigger rows, patch retention, note names,
+     keyboard follows low/high MIDI, audition, search and tone controls.
+PASS mock wrapper: read-only parameter metadata, last trigger, transport stop,
+     live MIDI while stopped and deactivation.
+The included PNG is generated from the actual editor draw commands against
+mock live feedback, not a screenshot of a working Windows VST3.
+NOT YET TESTED: actual DPF VST3 v0.3.0 build or host delivery of output
+parameters, editor state, MIDI audition and fast WAV export in Cubase.
+Confirm all of these in the target DAW before publishing.

@@ -1,14 +1,48 @@
-RAVE 93 NATIVE VST3 — PRIVATE PROTOTYPE 0.1.0 / WINDOWS X64
+RAVE 93 NATIVE VST3 — PRIVATE UI PROTOTYPE 0.3.0 / WINDOWS X64
 
-Not a shipping release. Do not distribute this unsigned prototype publicly.
-Close Cubase. Unzip the artifact. Copy the WHOLE directory RAVE93Native.vst3
-(including Contents) into C:\Program Files\Common Files\VST3.
-Windows may ask for administrator approval.
-Restart Cubase and use Studio > VST Plug-in Manager to rescan if necessary.
-Add an Instrument Track and look for RAVE 93 by Ross Fader.
-This version uses the host's generic parameter editor, not a custom editor.
-Select Factory Preset from 0 to 159. If labels are not shown, compare README.
-Play MIDI, save/reload the project, then export WAV with Real Time Export OFF.
-Do not delete or overwrite the other FM-1 emulator or your hardware firmware.
-If Cubase blocks the plug-in, check its log and report the error rather than bypassing security.
-To uninstall, close Cubase and delete only the RAVE93Native.vst3 directory.
+Install only after the GitHub Actions build succeeds. Keep the working 0.1.0
+bundle somewhere OUTSIDE every VST plug-in search path, as a rollback copy.
+Close Cubase. Unzip the new artifact. Replace the WHOLE RAVE93Native.vst3
+directory (including Contents) in C:\Program Files\Common Files\VST3.
+Windows may ask for administrator approval. Restart Cubase; if needed, use
+Studio > VST Plug-in Manager to rescan. Open the RAVE 93 instrument editor.
+The 0.3.0 editor should replace the generic host parameter panel.
+
+FACTORY LIBRARY: filter Pads, Stabs, Analog, Bass or All. Click a patch to
+load it. Search by name or voicing (e.g. Minor 9); clear search using X.
+Scroll the list, use page arrows or use previous/next selected preset.
+The voicing shows its programmed intervals as note names; before playing
+it uses C4 as a reference. Factory tune is included.
+Preset display is 1-based; Cubase preset automation is still 0-based.
+
+TONE: drag up/down or scroll each knob to change its offset. Right-click to
+reset an offset. Current / factory values show the clamped effective setting.
+Reset Tone sets the four offsets to zero, leaving Output and preset unchanged.
+Output is an automatable slider. Offsets remain in effect on preset changes.
+
+AUDITION: press/release an on-screen key; drag to another key to change notes.
+Use octave -/+ to change the keyboard range. RELEASE sends note-off for the
+currently held audition note. Audition uses channel 16; avoid overlapping it
+with incoming notes on channel 16. The DAW MIDI input works independently.
+LIVE CHORDS: on incoming DAW or controller MIDI, the panel displays up to
+four held/sustained voices. Aqua = input note; pink = generated chord pitches.
+Aqua with a pink stripe = both. The keyboard follows notes outside the
+displayed range. Each row retains the patch and transpose at note-on.
+"LAST TRIGGER" is a reference, not a held-note indication. Release and
+delay tails are not highlighted. Generated pitches describe the nominal
+factory voicings, not an audio pitch-detection algorithm.
+Five read-only feedback parameters transport the live display; they do
+not change the synthesis or the existing six automatable input parameters.
+
+VALIDATE: confirm the correct editor opens, all banks select and sound correct,
+search works, drag/reset/scroll values, audition note-off, octave changes,
+separate plugin instances, automation and save/reopen, Cubase MIDI, fast WAV
+export (Real Time Export OFF), and no stuck notes after closing the editor.
+Before release, specifically check that Cubase forwards the live feedback:
+play C4, D4, G4 in DEEP ORBIT (minor ninth), overlap two notes, use sustain,
+release both, change patch with a held note, stop playback and select a
+short stab. Confirm the chord labels, highlighted keys and empty live-state.
+The UI is fixed-size and uses DPF's desktop scaling; check on your display.
+If the new editor does not open, restore the backed-up 0.1.0 bundle and report
+the build or Cubase error. Do not overwrite hardware firmware or emulator.
+Private test: do not distribute this unsigned prototype publicly yet.

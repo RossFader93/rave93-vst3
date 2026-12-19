@@ -2,7 +2,7 @@ name: Native VST3 prototype (Windows x64)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, native-ui-dev]
 permissions:
   contents: read
 jobs:
@@ -45,6 +45,7 @@ jobs:
           mkdir -p dist
           cp -r build/bin/RAVE93Native.vst3 dist/
           cp README.md LICENSE LICENSING.md INSTALL.txt PRESETS.md TEST_RESULTS.txt dist/
+          cp LICENSES/DejaVu.txt dist/DejaVu-LICENSE.txt
           git rev-parse HEAD > dist/BUILD_SOURCE_COMMIT.txt
           git -C DPF rev-parse HEAD > dist/DPF_REVISION.txt
           git -C DPF submodule status --recursive >> dist/DPF_REVISION.txt
@@ -56,6 +57,6 @@ jobs:
           sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RAVE93Native-Windows-x64-PROTOTYPE
+          name: RAVE93Native-Windows-x64-CHORD-PROTOTYPE
           path: dist/
           if-no-files-found: error
