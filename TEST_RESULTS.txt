@@ -63,3 +63,25 @@ PASS: No stuck notes on transport stop
 Tested source: c0a5783f0175abc09f2334442c43cd9d41d295d9
 Tested SHA256: D8CFE7AB86825D7C5A737C463075F4B96A0A758393C0FC8825E31A95D479498E
 
+
+RAVE93 Native v0.4.0 - MUTATOR Integration Development Candidate
+Baseline: 94a53a5bc9b676dbc0c35c30791340b4b0a56570 (public beta v0.3.0).
+PASS native engine: all 160 factory sounds finite and nonzero; original
+     block invariance at 44.1/48/96 kHz, independent instances, velocity,
+     sustain, release and delay tails.
+PASS all 20,480 original MIDI/preset voicing checks and MIDI lifecycle tests.
+PASS bitwise legacy A-only output against native engine for all 160
+     presets at 44.1 kHz, five presets at 48/96 kHz; offsets and gain tested.
+PASS independent splits, telemetry, note-off after split change, mute.
+PASS integrated MUTATOR solo against standalone MUTATOR at 44.1 kHz.
+PASS four simultaneous layers, output safety, independent releases.
+PASS shared chopper applied to native layer, independent instances and reset.
+PASS MUTATOR preset/note/finite/release and block invariance checks at
+     44.1/48/96 kHz, sustain, MIDI channels, voice stealing, panic,
+     transport sync, rhythmic gating, stop release, extreme automation.
+PASS wrapper and editor syntax checks using local DPF-shaped mock headers.
+These are GCC offline checks, not a Windows or actual DPF build.
+PENDING: Windows CI, actual Cubase plugin loading and UI/MIDI feedback,
+     legacy project/automation restore, host tempo sync, live performance,
+     multiple instances, VST3 state recall, and offline export.
+Do not publish this candidate until the target DAW checks pass.

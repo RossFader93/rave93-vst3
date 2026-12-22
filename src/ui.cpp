@@ -10,6 +10,7 @@
 #include "ross_fader_logo.inc"
 #include "ui_fonts.inc"
 #include "voicing.hpp"
+#include "layers.hpp"
 
 START_NAMESPACE_DISTRHO
 namespace {
@@ -17,10 +18,26 @@ using rave93::Preset;using rave93::Gain;using rave93::Cutoff;using rave93::Attac
 using rave93::Release;using rave93::Space;using rave93::InputCount;using rave93::Count;
 using rave93::Voice1;using rave93::LastTrigger;using rave93::DisplayVoice;using rave93::catalog;
 constexpr int W=1024,H=760;
-constexpr int rows=15, listY=203, rowH=25;
+constexpr const char* pageNames[]={"LAYER A","LAYER B","LAYER C","MUTATOR","MIXER"};
 struct RGB { int r,g,b; };
 constexpr RGB bg{10,13,26}, panel{19,25,43}, edge{43,59,79}, dark{9,15,29},
  aqua{68,250,220}, pink{255,91,172}, white{232,245,249}, muted{149,172,189}, purple{190,153,255}, yellow{249,221,126};
+struct MutControl { unsigned p;float x,y;const char* text;RGB c; };
+constexpr MutControl mutControls[]={
+ {mutator::Morph,82,158,"MORPH",aqua},{mutator::Octave,204,158,"OCTAVE",aqua},{mutator::Detune,326,158,"DETUNE",aqua},{mutator::Sub,448,158,"SUB",aqua},
+ {mutator::Width,82,252,"WIDTH",aqua},{mutator::PwmDepth,204,252,"PWM DEPTH",aqua},{mutator::PwmRate,326,252,"PWM RATE",aqua},{mutator::Noise,448,252,"NOISE",aqua},
+ {mutator::PitchSweep,574,158,"SWEEP",pink},{mutator::Rebound,696,158,"REBOUND",pink},{mutator::PitchTime,818,158,"TIME",pink},{mutator::Cutoff,940,158,"CUTOFF",pink},
+ {mutator::Resonance,574,252,"RES",pink},{mutator::Drive,696,252,"DRIVE",pink},{mutator::Attack,818,252,"ATTACK",pink},{mutator::Release,940,252,"RELEASE",pink},
+ {mutator::Chorus,82,369,"CHORUS",aqua},{mutator::ChorusRate,204,369,"CHO RATE",aqua},{mutator::Delay,326,369,"ECHO",aqua},{mutator::Feedback,448,369,"FEEDBACK",aqua},
+ {mutator::Chop,574,369,"CHOP",purple},{mutator::Division,696,369,"DIVISION",purple},{mutator::Swing,818,369,"SWING",purple},{mutator::Gate,940,369,"GATE",purple}
+};
+constexpr const char* mixNames[]={"LEVEL","PAN","LOW KEY","HIGH KEY","CHOP"};
+constexpr float mixX[]={320,451,582,713,844};
+constexpr unsigned mixIds(unsigned row,unsigned col){
+ return col==0?rave93::levelParam[row]:col==1?rave93::panParam[row]:col==2?rave93::lowParam[row]:col==3?rave93::highParam[row]:rave93::chopParam[row];
+}
+
+constexpr int rows=15, listY=203, rowH=25;
 constexpr RGB categoryColor[]={aqua,aqua,pink,purple,yellow};
 constexpr const char* groups[]={"ALL","PADS","STABS","ANALOG","BASS"};
 constexpr const char* groupNames[]={"","ATMOSPHERIC PAD","RAVE STAB","ANALOG CHORD","ANALOG BASS"};
@@ -37,7 +54,10 @@ std::string upper(std::string s){for(char& c:s)if(c>='a'&&c<='z')c=char(c-'a'+'A
 std::string pitchName(int n){n=std::max(-24,n);return std::string(noteNames[rave93::pitch_class(n)])+std::to_string(rave93::pitch_octave(n));}
 }
 class Rave93UI final : public UI {
+ rave93::LayerValues all=rave93::layerDefaults();
  std::array<float,InputCount> values{{0,100,0,0,0,0}};
+ unsigned page=0;
+ bool directDrag=false;
  std::array<int,160> filtered{};
  std::array<DisplayVoice,rave93::voice_count> live{};
  DisplayVoice lastTrigger{};
@@ -64,15 +84,30 @@ class Rave93UI final : public UI {
   for(int i=0;i<filterCount;++i)if(filtered[i]==preset()){
     if(i<first)first=i;else if(i>=first+rows)first=i-rows+1;break;}
  }
- void change(uint32_t p,float v){
-  if(p>=InputCount)return;
-  v=std::round(std::max(p==Gain||p==Preset?0.0f:-100.0f,std::min(p==Preset?159.0f:100.0f,v)));
-  if(values[p]==v)return;
-  values[p]=v;setParameterValue(p,v);
-  if(p==Preset)reveal();
+ unsigned mapped(unsigned p)const {return rave93::legacyParam[page<3?page:0][p];}
+ void syncLegacy(){
+  if(page>=3){live={};lastTrigger={};return;}
+  for(unsigned j=0;j<InputCount;++j)values[j]=all[mapped(j)];
+  unsigned base=rave93::feedbackBase[page];
+  for(unsigned j=0;j<rave93::voice_count;++j)live[j]=rave93::decode_voice(all[base+j]);
+  lastTrigger=rave93::decode_voice(all[base+rave93::voice_count]);
+ }
+ void setRaw(unsigned p,float v) {
+  if(p>=rave93::AllCount||rave93::isFeedback(p))return;
+  v=rave93::validLayer(p,v);if(all[p]==v)return;
+  all[p]=v;setParameterValue(p,v);
+  if(page<3){syncLegacy();if(p==mapped(Preset))reveal();}
   repaint();
  }
- void single(uint32_t p,float v){editParameter(p,true);change(p,v);editParameter(p,false);}
+ void change(uint32_t p,float v){if(p<InputCount)setRaw(mapped(p),v);}
+ void singleRaw(unsigned p,float v){editParameter(p,true);setRaw(p,v);editParameter(p,false);}
+ void single(uint32_t p,float v){singleRaw(mapped(p),v);}
+ void selectPage(unsigned p){
+  if(p>=5||p==page)return;
+  endNote();page=p;searchFocus=false;first=group=0;query.clear();syncLegacy();rebuild(true);
+ }
+ void startRaw(unsigned p,float y){directDrag=true;drag=int(p);dragY=y;dragValue=all[p];editParameter(p,true);}
+ void startLegacy(unsigned p,float y){directDrag=false;drag=int(p);dragY=y;dragValue=values[p];editParameter(mapped(p),true);}
  void select(int n){endNote();single(Preset,float(intClamp(n,0,159)));}
  void stepPreset(int direction){
   if(!filterCount)return;
@@ -214,6 +249,85 @@ class Rave93UI final : public UI {
   button(856,545,133,30,"RESET TONE",false,pink);
   txt(404,589,10,muted,"Drag or scroll to adjust  |  right-click to reset");
  }
+ std::string valueText(unsigned p)const{
+  if(p==rave93::MutStart+mutator::Division)return mutator::divisionNames[int(all[p])];
+  if(p==rave93::MutStart+mutator::PwmRate||p==rave93::MutStart+mutator::ChorusRate){
+   char b[24];std::snprintf(b,sizeof(b),"%.1f Hz",all[p]);return b;
+  }
+  for(unsigned j=0;j<4;++j)if(p==rave93::lowParam[j]||p==rave93::highParam[j])return pitchName(int(all[p]));
+  const auto d=rave93::descriptor(p);char b[32];std::snprintf(b,sizeof(b),"%.0f%s%s",all[p],d.unit[0]&&d.unit[0]!='%'?" ":"",d.unit);return b;
+ }
+ float normalized(unsigned p)const{const auto d=rave93::descriptor(p);return (all[p]-d.lo)/(d.hi-d.lo);}
+ void drawMutKnob(const MutControl& c){
+  unsigned p=rave93::MutStart+c.p;float f=normalized(p),x=c.x,y=c.y;
+  for(int i=0;i<=26;++i){float a=(-135+270.f*i/26)*.01745329f;
+   line(x+std::sin(a)*30,y-std::cos(a)*30,x+std::sin(a)*35,y-std::cos(a)*35,i<=int(f*26)?c.c:edge,i%5==0?2:1);}
+  disc(x,y,25,dark);ring(x,y,25,edge,1.5f);disc(x,y,20,panel);
+  float a=(-135+270*f)*.01745329f;
+  line(x+std::sin(a)*20,y-std::cos(a)*20,x+std::sin(a)*25,y-std::cos(a)*25,c.c,3);
+  txt(x,y,11,white,valueText(p),true,ALIGN_CENTER);txt(x,y+38,11,c.c,c.text,true,ALIGN_CENTER);
+ }
+ void drawMutator(){
+  box(20,102,490,200,panel,8);outline(20,102,490,200,edge,8);txt(32,115,12,aqua,"OSCILLATORS",true);
+  const float morph=all[rave93::MutStart+mutator::Morph];
+  txt(498,115,11,aqua,morph<=1?"ALPHA":morph>=99?"STACK":"HYBRID",true,ALIGN_RIGHT);
+  box(520,102,484,200,panel,8);outline(520,102,484,200,edge,8);txt(532,115,12,pink,"PITCH / FILTER / AMP",true);
+  box(20,312,490,105,panel,8);outline(20,312,490,105,edge,8);txt(32,325,12,aqua,"STEREO FX",true);
+  box(520,312,484,105,panel,8);outline(520,312,484,105,edge,8);txt(532,325,12,purple,"RHYTHMIC MOTION",true);
+  for(const auto& c:mutControls)drawMutKnob(c);
+  for(unsigned i=0;i<mutator::factoryCount;++i){
+   const auto f=mutator::factory(i);bool match=true;
+   for(unsigned j=0;j<mutator::Count;++j)if(std::abs(all[rave93::MutStart+j]-f[j])>.001f){match=false;break;}
+   button(20+i*123,429,120,28,mutator::factoryNames[i],match,i<2?aqua:pink);
+  }
+  box(20,469,984,135,panel,8);outline(20,469,984,135,edge,8);
+  txt(32,485,12,purple,"SHARED 16-STEP CHOPPER",true);
+  txt(991,485,10,muted,"Click to toggle / drag or scroll for step level",false,ALIGN_RIGHT);
+  for(unsigned i=0;i<16;++i){
+   float x=26+61*i,v=all[rave93::MutStart+mutator::Step1+i]*.01f;
+   box(x,501,56,69,dark,4);if(v>0)box(x+2,503+65*(1-v),52,65*v,i%4==0?pink:purple,3);
+   outline(x,501,56,69,edge,4);
+   char b[24];std::snprintf(b,sizeof(b),"%02u %.0f%%",i+1,v*100);txt(x+28,584,10,white,b,false,ALIGN_CENTER);
+  }
+ }
+ bool rawHit(float x,float y,unsigned& p)const{
+  if(page==3){
+   for(const auto& c:mutControls)if(inside(x,y,c.x-50,c.y-36,100,83)){p=rave93::MutStart+c.p;return true;}
+  }else if(page==4){
+   for(unsigned r=0;r<4;++r)for(unsigned c=0;c<5;++c)if(inside(x,y,mixX[c],156+r*105,115,68)){p=mixIds(r,c);return true;}
+   if(inside(x,y,335,566,570,32)){p=rave93::Master;return true;}
+  }return false;
+ }
+ int stepHit(float x,float y)const{
+  if(page==3&&inside(x,y,26,501,976,89))return intClamp(int((x-26)/61),0,15);
+  return -1;
+ }
+ void drawMixer(){
+  txt(24,112,17,white,"LAYER MIXER",true);
+  txt(1000,112,11,muted,"4 voices per layer / enabled layers play together",false,ALIGN_RIGHT);
+  for(unsigned r=0;r<4;++r){
+   float y=130+r*105;
+   box(20,y,984,98,panel,8);outline(20,y,984,98,edge,8);
+   bool on=all[rave93::onParam[r]]>.5f;
+   txt(34,y+17,12,r==3?pink:aqua,pageNames[r],true);
+   button(220,y+7,80,27,on?"ON":"OFF",on,on?aqua:muted);
+   std::string title=r<3?catalog[int(all[rave93::legacyParam[r][Preset]])].name:
+     (all[rave93::MutStart+mutator::Morph]<=1?"ALPHA":all[rave93::MutStart+mutator::Morph]>=99?"STACK":"HYBRID");
+   txt(34,y+44,16,white,title,true);
+   button(34,y+65,105,25,"EDIT",false,r==3?pink:aqua);
+   for(unsigned c=0;c<5;++c){
+    unsigned p=mixIds(r,c);float x=mixX[c],v=normalized(p);
+    txt(x+56,y+18,10,muted,mixNames[c],true,ALIGN_CENTER);
+    box(x,y+29,112,13,dark,3);box(x+2,y+31,108*v,9,c==4?purple:aqua,2);
+    txt(x+56,y+57,13,white,valueText(p),true,ALIGN_CENTER);
+   }
+  }
+  box(20,555,984,49,dark,7);outline(20,555,984,49,edge,7);
+  txt(36,580,13,white,"MASTER",true);
+  txt(156,580,10,muted,"Drag or scroll to adjust");
+  box(335,568,570,24,panel,5);box(337,570,566*normalized(rave93::Master),20,aqua,4);
+  txt(975,580,14,aqua,valueText(rave93::Master),true,ALIGN_RIGHT);
+ }
  void followNote(int note){
   if(note<0||held>=0)return;
   const int root=60+12*octave;
@@ -221,8 +335,8 @@ class Rave93UI final : public UI {
  }
  void drawKeyboard(){
   txt(26,625,12,white,"MIDI / AUDITION KEYS",true);
-  disc(212,625,4,aqua);txt(223,625,10,muted,"Input note");
-  disc(299,625,4,pink);txt(310,625,10,muted,"Generated pitches");
+  disc(212,625,4,aqua);txt(223,625,10,muted,page<3?"Input note":"Audition note");
+  if(page<3){disc(299,625,4,pink);txt(310,625,10,muted,"Generated pitches");}
   button(774,613,34,25,"-");txt(855,625,12,aqua,"OCT "+std::to_string(octave),true,ALIGN_CENTER);
   button(900,613,34,25,"+");button(942,613,56,25,"RELEASE",false,pink);
   std::array<bool,128> roots{},generated{};
@@ -232,8 +346,8 @@ class Rave93UI final : public UI {
    const auto chord=rave93::voicing(v);
    for(int i=0;i<chord.count;++i)if(chord.notes[i]>=0&&chord.notes[i]<128)generated[chord.notes[i]]=true;
   };
-  for(const auto& v:live)mark(v);
-  if(held>=0)mark({held,preset()});
+  if(page<3){for(const auto& v:live)mark(v);if(held>=0)mark({held,preset()});}
+  else if(held>=0&&held<128)roots[held]=true;
   int root=60+12*octave;
   auto isRoot=[&](int n){return n>=0&&n<128&&roots[n];};
   auto isChord=[&](int n){return n>=0&&n<128&&generated[n];};
@@ -254,8 +368,8 @@ class Rave93UI final : public UI {
    box(x+3,keyY+46,keyW*.58f-6,6,g?pink:r?aqua:edge,2);
    if(n<=127&&(r||g))txt(x+keyW*.29f,keyY+32,10,bg,pitchName(n),true,ALIGN_CENTER);
   }
-  txt(26,747,10,muted,"Keyboard follows incoming MIDI outside the displayed octaves.");
-  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.3.0",true,ALIGN_RIGHT);
+  txt(26,747,10,muted,"Audition plays all enabled layers within their key ranges.");
+  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.4.0 DEV",true,ALIGN_RIGHT);
  }
 public:
  Rave93UI():UI(W,H,true){
@@ -267,23 +381,17 @@ public:
  ~Rave93UI() override {if(held>=0)sendNote(15,uint8_t(held),0);}
 protected:
  void parameterChanged(uint32_t index,float value) override{
-  if(index>=Count||!std::isfinite(value))return;
-  if(index>=InputCount){
-   const auto v=rave93::decode_voice(value);
-   if(index==LastTrigger){
-    lastTrigger=v;
+  if(index>=rave93::AllCount||!std::isfinite(value))return;
+  if(rave93::isFeedback(index)){
+   all[index]=value;
+   if(page<3&&index>=rave93::feedbackBase[page]&&index<=rave93::feedbackBase[page]+rave93::voice_count){
+    const auto v=rave93::decode_voice(value);syncLegacy();
     if(v.note>=0){example=v.note;followNote(v.note);}
-   }else{
-    const int slot=int(index-Voice1);
-    if(slot>=0&&slot<rave93::voice_count){
-     const auto old=live[slot];live[slot]=v;
-     if(v.note>=0&&(old.note!=v.note||old.preset!=v.preset))followNote(v.note);
-    }
    }
-   repaint();return;
+  }else{
+   all[index]=rave93::validLayer(index,value);
+   if(page<3){syncLegacy();if(index==mapped(Preset))reveal();}
   }
-  values[index]=std::max(index==Preset||index==Gain?0.0f:-100.0f,std::min(index==Preset?159.0f:100.0f,value));
-  if(index==Preset)reveal();
   repaint();
  }
  void onNanoDisplay() override {
@@ -295,16 +403,48 @@ protected:
   txt(113,32,38,pink,"RAVE 93",true);
   txt(110,29,38,aqua,"RAVE 93",true);
   txt(113,63,12,white,"ROSS FADER  //  JUNGLE TECHNOLOGY",true);
-  txt(996,31,13,pink,"NATIVE SYNTHESIZER",true,ALIGN_RIGHT);
-  txt(996,56,11,muted,"160 patches  /  4 voices",false,ALIGN_RIGHT);
+  for(unsigned i=0;i<5;++i)button(500+i*100,13,96,29,pageNames[i],page==i,i==3?pink:aqua);
+  if(page<4){bool on=all[rave93::onParam[page]]>.5f;button(500,49,96,26,on?"LAYER ON":"LAYER OFF",on,on?aqua:muted);
+   txt(610,62,11,muted,page==3?"Alpha / Stack / Hybrid":"160 factory sounds",false);}
+  else txt(500,62,11,muted,"Select and balance any combination of layers");
   box(20,85,984,2,aqua,0);
-  drawBrowser();drawTone();drawKeyboard();
+  if(page<3){drawBrowser();drawTone();}else if(page==3)drawMutator();else drawMixer();drawKeyboard();
  }
  bool onMouse(const MouseEvent& e) override{
   const float x=e.pos.getX(),y=e.pos.getY();
   if(!e.press){
-   if(drag>=0){editParameter(uint32_t(drag),false);drag=-1;return true;}
+   if(drag>=0){editParameter(directDrag?unsigned(drag):mapped(unsigned(drag)),false);drag=-1;return true;}
    if(held>=0){endNote();return true;}
+   return false;
+  }
+  if(e.button==1){
+   for(unsigned i=0;i<5;++i)if(inside(x,y,500+i*100,13,96,29)){selectPage(i);return true;}
+   if(page<4&&inside(x,y,500,49,96,26)){singleRaw(rave93::onParam[page],1-all[rave93::onParam[page]]);return true;}
+   if(inside(x,y,774,613,34,25)){endNote();octave=intClamp(octave-1,-5,4);example=60+12*octave;repaint();return true;}
+   if(inside(x,y,900,613,34,25)){endNote();octave=intClamp(octave+1,-5,4);example=60+12*octave;repaint();return true;}
+   if(inside(x,y,942,613,56,25)){endNote();return true;}
+   int k=hitKey(x,y);if(k>=0){startNote(k);return true;}
+  }
+  if(page>=3){
+   unsigned p;
+   if(rawHit(x,y,p)){
+    if(e.button!=1){singleRaw(p,rave93::descriptor(p).def);return true;}
+    startRaw(p,y);return true;
+   }
+   int i=stepHit(x,y);
+   if(i>=0){p=rave93::MutStart+mutator::Step1+unsigned(i);if(e.button!=1){singleRaw(p,rave93::descriptor(p).def);return true;}
+    startRaw(p,y);dragValue=all[p]>0?0:100;setRaw(p,dragValue);return true;}
+   if(e.button!=1)return false;
+   if(page==3){
+    for(unsigned j=0;j<mutator::factoryCount;++j)if(inside(x,y,20+j*123,429,120,28)){
+      endNote();const auto f=mutator::factory(j);for(unsigned q=0;q<mutator::Count;++q)singleRaw(rave93::MutStart+q,f[q]);
+      repaint();return true;
+    }
+   }else for(unsigned r=0;r<4;++r){
+    const float top=130+r*105;
+    if(inside(x,y,220,top+7,80,27)){singleRaw(rave93::onParam[r],1-all[rave93::onParam[r]]);return true;}
+    if(inside(x,y,34,top+65,105,25)){selectPage(r);return true;}
+   }
    return false;
   }
   if(e.button!=1){
@@ -326,22 +466,29 @@ protected:
   if(inside(x,y,931,110,29,25)){stepPreset(-1);return true;}
   if(inside(x,y,965,110,29,25)){stepPreset(1);return true;}
   for(int i=Cutoff;i<=int(Space);++i)if(inside(x,y,centers[i]-59,376,118,154)){
-   drag=i;dragY=y;dragValue=values[i];editParameter(i,true);return true;}
-  if(inside(x,y,480,542,350,36)){drag=Gain;editParameter(Gain,true);change(Gain,(x-484)/305*100);return true;}
+   startLegacy(i,y);return true;}
+  if(inside(x,y,480,542,350,36)){startLegacy(Gain,y);change(Gain,(x-484)/305*100);return true;}
   if(inside(x,y,856,545,133,30)){for(int i=Cutoff;i<=int(Space);++i)single(i,0);return true;}
-  if(inside(x,y,774,613,34,25)){endNote();octave=intClamp(octave-1,-5,4);example=60+12*octave;repaint();return true;}
-  if(inside(x,y,900,613,34,25)){endNote();octave=intClamp(octave+1,-5,4);example=60+12*octave;repaint();return true;}
-  if(inside(x,y,942,613,56,25)){endNote();return true;}
-  const int k=hitKey(x,y);if(k>=0){startNote(k);return true;}return false;
+  return false;
  }
  bool onMotion(const MotionEvent& e) override{
   const float x=e.pos.getX(),y=e.pos.getY();
-  if(drag>=0){change(uint32_t(drag),drag==Gain?(x-484)/305*100:dragValue+(dragY-y)*1.25f);return true;}
+  if(drag>=0){
+   if(directDrag){const auto d=rave93::descriptor(unsigned(drag));setRaw(unsigned(drag),dragValue+(dragY-y)*(d.hi-d.lo)/120.f);}
+   else change(uint32_t(drag),drag==Gain?(x-484)/305*100:dragValue+(dragY-y)*1.25f);
+   return true;
+  }
   if(held>=0){const int k=hitKey(x,y);if(k>=0)startNote(k);else endNote();return true;}return false;
  }
  bool onScroll(const ScrollEvent& e) override{
   const float x=e.pos.getX(),y=e.pos.getY(),dy=e.delta.getY();
   if(dy==0)return false;
+  if(page>=3){
+   unsigned p;const int dir=dy>0?1:-1;
+   if(rawHit(x,y,p)){const auto d=rave93::descriptor(p);singleRaw(p,all[p]+dir*(d.integer?1.f:(d.hi-d.lo)/40.f));return true;}
+   const int step=stepHit(x,y);if(step>=0){p=rave93::MutStart+mutator::Step1+unsigned(step);singleRaw(p,all[p]+dir*10);return true;}
+   return false;
+  }
   int d=dy>0?1:-1;
   if(inside(x,y,20,listY,352,rows*rowH)){scrollList(-d*3);return true;}
   for(int i=Cutoff;i<=int(Space);++i)if(inside(x,y,centers[i]-59,376,118,154)){single(i,values[i]+d*3);return true;}

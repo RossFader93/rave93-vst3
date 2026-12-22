@@ -2,7 +2,7 @@ name: Native VST3 prototype (Windows x64)
 on:
   workflow_dispatch:
   push:
-    branches: [main, native-ui-dev]
+    branches: [main, native-ui-dev, mutator-integration-dev]
 permissions:
   contents: read
 jobs:
@@ -59,6 +59,6 @@ jobs:
           sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RAVE93Native-Windows-x64-CHORD-PROTOTYPE
+          name: RAVE93Native-v0.4.0-Windows-x64-INTEGRATION-CANDIDATE
           path: dist/
           if-no-files-found: error

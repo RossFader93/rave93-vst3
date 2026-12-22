@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include "engine.hpp"
+#include "mutator/engine.hpp"
+#include <array>
+#include <algorithm>
+#include <cmath>
+namespace rave93 {
+// The existing 0..10 indices, including telemetry 6..10, remain unchanged.
+enum LayerParam : unsigned {
+ AOn=Count, APan, ALow, AHigh, AChop,
+ BOn, BPreset, BGain, BCutoff, BAttack, BRelease, BSpace, BPan, BLow, BHigh, BChop,
+ COn, CPreset, CGain, CCutoff, CAttack, CRelease, CSpace, CPan, CLow, CHigh, CChop,
+ MOn, MPan, MLow, MHigh, Master,
+ MutStart,
+ ExtraFeedback=MutStart+mutator::Count,
+ BVoice1=ExtraFeedback, BVoice2, BVoice3, BVoice4, BLastTrigger,
+ CVoice1, CVoice2, CVoice3, CVoice4, CLastTrigger,
+ AllCount
+};
+static_assert(Count==11,"Do not move original parameter IDs");
+static_assert(MutStart==43,"Stable v0.4 parameter indices");
+struct LayerDescriptor {const char* name;const char* symbol;const char* unit;float lo,hi,def;bool integer;};
+inline constexpr std::array<LayerDescriptor,MutStart-Count> layerDesc{{
+ {"Layer A on","layer_a_on","",0,1,1,true},
+ {"Layer A pan","layer_a_pan","%",-100,100,0,false},
+ {"Layer A lowest note","layer_a_low","",0,127,0,true},
+ {"Layer A highest note","layer_a_high","",0,127,127,true},
+ {"Layer A chop depth","layer_a_chop","%",0,100,0,false},
+ {"Layer B on","layer_b_on","",0,1,0,true},
+ {"Layer B preset","layer_b_preset","",0,159,12,true},
+ {"Layer B level","layer_b_gain","%",0,100,65,false},
+ {"Layer B cutoff offset","layer_b_cutoff","",-100,100,0,true},
+ {"Layer B attack offset","layer_b_attack","",-100,100,0,true},
+ {"Layer B release offset","layer_b_release","",-100,100,0,true},
+ {"Layer B space offset","layer_b_space","",-100,100,0,true},
+ {"Layer B pan","layer_b_pan","%",-100,100,0,false},
+ {"Layer B lowest note","layer_b_low","",0,127,0,true},
+ {"Layer B highest note","layer_b_high","",0,127,127,true},
+ {"Layer B chop depth","layer_b_chop","%",0,100,0,false},
+ {"Layer C on","layer_c_on","",0,1,0,true},
+ {"Layer C preset","layer_c_preset","",0,159,144,true},
+ {"Layer C level","layer_c_gain","%",0,100,65,false},
+ {"Layer C cutoff offset","layer_c_cutoff","",-100,100,0,true},
+ {"Layer C attack offset","layer_c_attack","",-100,100,0,true},
+ {"Layer C release offset","layer_c_release","",-100,100,0,true},
+ {"Layer C space offset","layer_c_space","",-100,100,0,true},
+ {"Layer C pan","layer_c_pan","%",-100,100,0,false},
+ {"Layer C lowest note","layer_c_low","",0,127,0,true},
+ {"Layer C highest note","layer_c_high","",0,127,127,true},
+ {"Layer C chop depth","layer_c_chop","%",0,100,0,false},
+ {"MUTATOR on","mutator_on","",0,1,0,true},
+ {"MUTATOR pan","mutator_pan","%",-100,100,0,false},
+ {"MUTATOR lowest note","mutator_low","",0,127,0,true},
+ {"MUTATOR highest note","mutator_high","",0,127,127,true},
+ {"Master level","master","%",0,100,100,false}
+}};
+inline constexpr unsigned legacyParam[3][6]={{Preset,Gain,Cutoff,Attack,Release,Space},
+ {BPreset,BGain,BCutoff,BAttack,BRelease,BSpace},{CPreset,CGain,CCutoff,CAttack,CRelease,CSpace}};
+inline constexpr unsigned onParam[4]={AOn,BOn,COn,MOn};
+inline constexpr unsigned panParam[4]={APan,BPan,CPan,MPan};
+inline constexpr unsigned lowParam[4]={ALow,BLow,CLow,MLow};
+inline constexpr unsigned highParam[4]={AHigh,BHigh,CHigh,MHigh};
+inline constexpr unsigned chopParam[4]={AChop,BChop,CChop,MutStart+mutator::Chop};
+inline constexpr unsigned levelParam[4]={Gain,BGain,CGain,MutStart+mutator::Output};
+inline constexpr unsigned feedbackBase[3]={Voice1,BVoice1,CVoice1};
+inline bool isFeedback(unsigned p) noexcept {
+ return (p>=InputCount&&p<Count)||(p>=ExtraFeedback&&p<AllCount);
+}
+inline LayerDescriptor descriptor(unsigned p) noexcept{
+ if(p==Preset)return {"Factory Preset","preset","",0,159,0,true};
+ if(p==Gain)return {"Output","output","%",0,100,100,false};
+ if(p>=Cutoff&&p<=Space)return {"Offset","offset","",-100,100,0,true};
+ if(p>=Count&&p<MutStart)return layerDesc[p-Count];
+ if(p>=MutStart&&p<ExtraFeedback){const auto& d=mutator::desc[p-MutStart];return {d.name,d.symbol,d.unit,d.lo,d.hi,d.def,d.integer};}
+ return {"","", "",0,0,0,true};
+}
+using LayerValues=std::array<float,AllCount>;
+inline float validLayer(unsigned p,float v) noexcept{
+ if(p>=AllCount||isFeedback(p))return 0;
+ const auto d=descriptor(p);if(!std::isfinite(v))return d.def;
+ v=std::clamp(v,d.lo,d.hi);return d.integer?std::round(v):v;
+}
+inline LayerValues layerDefaults() noexcept{
+ LayerValues p{};for(unsigned i=0;i<AllCount;++i)if(!isFeedback(i))p[i]=descriptor(i).def;return p;
+}
+class LayeredEngine {
+ std::array<Engine,3> native;
+ mutator::Engine mut;
+ LayerValues p=layerDefaults();
+ std::array<float,4> enabledGain{{1,0,0,0}},pan{};
+ std::array<float,3> chopGain{{1,1,1}};
+ std::array<int,3> last{};
+ std::array<Stereo,16> mutDelay{};
+ unsigned delayPos=0,delayLen=0;
+ double sr=44100,tempo=140,beat=0;
+ bool wasPlaying=false;
+ float master=1,coef=.01f,gateCoef=.01f;
+ void releaseLayer(unsigned layer) noexcept;
+ void clearLayer(unsigned layer) noexcept;
+ float stepLevel()const noexcept;
+public:
+ void prepare(double sampleRate);
+ void reset() noexcept;
+ void setParams(const LayerValues& next,bool immediate=false) noexcept;
+ void midi(uint8_t status,uint8_t note,uint8_t velocity) noexcept;
+ void transport(double bpm,bool playing,bool validPosition,double quarterBeat) noexcept;
+ Stereo next() noexcept;
+ VoiceFrame live(unsigned layer)const noexcept{return layer<3?native[layer].displayVoices():VoiceFrame{};}
+ int lastTrigger(unsigned layer)const noexcept{return layer<3?last[layer]:0;}
+};
+}

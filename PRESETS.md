@@ -166,3 +166,22 @@ All 160 factory presets, in original zero-based host parameter order.
 | 157 | DUB SUB | Bass | Root + sub octave | -12 | 0, 0, -12, -12 | C3 C3 C2 C2 |
 | 158 | PINK REESE | Bass | Root + sub octave | -12 | 0, 0, 0, -12 | C3 C3 C3 C2 |
 | 159 | AQUA BASS | Bass | Root + sub octave | -12 | 0, 0, 0, -12 | C3 C3 C3 C2 |
+
+## v0.4.0 integration candidate: MUTATOR factory starting patches
+
+Each native layer A, B and C uses the entire unchanged 160-preset bank above.
+MUTATOR's eight original synthesis patches are selected on its editor page:
+
+| Name | Starting character |
+| --- | --- |
+| ALPHA CLASSIC | Alpha-style phase-aligned PWM saw/pulse with sub and pitch sweep |
+| STACK HOOVER | Detuned octave saw stack |
+| HYBRID 93 | Blend of both oscillator families |
+| RAVE SCREAM | Strong pitch rebound, drive and resonance |
+| DIVE BOMB | Downward pitch sweep |
+| AMEN CHOP | Syncopated chopped hybrid |
+| DARK ROLLER | Darker PWM and slower rhythmic motion |
+| WIDE SIGNAL | Broad detune, chorus and echo |
+
+Selecting a MUTATOR patch updates its sound parameters and shared chopper.
+Default layer A is enabled; B, C and MUTATOR are disabled.

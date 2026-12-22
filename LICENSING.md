@@ -24,3 +24,13 @@ factory definitions. The Ross Fader logo is provided by the project owner.
 Embedded ASCII subsets of the DejaVu Sans regular and bold oblique fonts
 are covered by the notices in LICENSES/DejaVu.txt. Retain those notices
 alongside future distributed binaries and source.
+
+## MUTATOR integration
+
+The new MUTATOR oscillator, voice synthesis, modulation, pitch contour,
+chopper and FX implementation are original GPL-3.0-only code. They use
+mathematically generated waveforms, not Roland firmware, ROMs, factory
+samples, recordings, or third-party instrument assets. Alpha/Juno-style
+references describe a synthesis inspiration, not an exact emulation or
+an affiliation with Roland. The original RAVE 93 asset notices above
+remain applicable. DPF and font notices remain unchanged.
