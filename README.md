@@ -2,53 +2,56 @@
 
 ## JUNGLE TECHNOLOGY
 
-**Windows 64-bit VST3 — v0.4.1 Mentasm development candidate**
-
-The v0.3.0 public beta remains the published, Cubase-tested release.
-This branch is a development candidate, not a validated Windows build.
-
-### New in v0.4.1
-
-- Four dedicated Mentasm-style original sounds: MENTASM 91, DARK MENTASM, MUTATED MENTASM and MENTASM CHOP. All eight earlier MUTATOR presets remain unchanged.
-- Same plugin identity, layer architecture and parameter IDs.
-
-### Introduced in v0.4.0
-
-- Three independent native preset layers (A/B/C), each with the complete original 160-sound library.
-- Fourth layer: MUTATOR, an original Alpha/Juno-inspired PWM saw/pulse and detuned saw-stack synthesiser with continuous morph, pitch sweep/rebound, PWM, filter, drive, stereo chorus and echo.
-- Up to four simultaneous MIDI voices per layer (16 total when all layers are enabled).
-- Mixer with individual level, stereo balance, MIDI key range, on/off and chopper depth.
-- One shared editable 16-step rhythm with division, swing and gate; each layer chooses its chop depth. Native layer chops follow native effects; MUTATOR chop precedes its chorus and echo.
-- Twelve MUTATOR starting patches. Selecting one also changes the shared rhythm settings.
-- Legacy parameter IDs and plugin identity retained. A is on by default; B, C and MUTATOR are off.
-
-The timing follows host beat position where the host supplies it, otherwise an internal 140 BPM clock. Changes to key range affect new notes only; enable a layer before triggering notes. See [TEST_RESULTS.txt](TEST_RESULTS.txt) for offline checks and pending Windows/DAW validation. The screenshot and download below represent the original v0.3.0 release.
+**Windows 64-bit VST3 — Public Beta v0.4.1**
 
 An original synthesiser inspired by early 1990s jungle and rave music.
+Four simultaneous sound layers combine atmospheric jungle pads, rave chords,
+analogue-style stabs and bass with the MUTATOR hoover and Mentasm-style engine.
 
 ## Download
 
-[Download RAVE 93 Native](https://github.com/RossFader93/rave93-vst3/releases/tag/v0.3.0)
+[RAVE 93 Native releases](https://github.com/RossFader93/rave93-vst3/releases)
 
-## Original v0.3.0 features
+Choose the latest published Windows x64 ZIP and matching complete-source
+archive. The v0.3.0 release remains available as a rollback option.
 
-- 160 original factory presets
-- Atmospheric jungle pads
-- Rave chord stabs
-- Analogue-style chords and bass
-- Live MIDI chord identification
-- Four simultaneous voices
-- Colour-coded audition keyboard
-- Searchable preset library
-- Automatable sound controls
-- Offline audio rendering
+## Features
 
-![RAVE 93 Native](docs/RAVE93_Live_Chord_Preview.png)
+- Three independent native preset layers (A/B/C), each with all 160 original factory sounds.
+- MUTATOR: 12 original hoover, Mentasm-style and hybrid starting patches.
+- Alpha/Juno-inspired PWM saw/pulse, detuned octave saw stack and continuous morph.
+- Pitch sweep/rebound, PWM, filter, drive, stereo chorus and echo.
+- Up to four simultaneous MIDI voices per layer (16 total with all four enabled).
+- Mixer with independent level, stereo balance, key range, on/off and chop depth.
+- Shared 16-step chopper with division, swing and gate; native layers can be chopped even when MUTATOR is off.
+- Searchable native library, live MIDI chord voicing display and audition keyboard.
+- Automatable sound controls and offline audio rendering.
+
+![MUTATOR editor preview](docs/RAVE93_v0.4.1_MUTATOR_Preview.png)
+
+![Four-layer mixer preview](docs/RAVE93_v0.4.1_Mixer_Preview.png)
+
+The images above are editor draw-command previews, not Cubase screenshots.
+
+## What's new
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for v0.4.1 changes and test status.
+See [PRESETS.md](PRESETS.md) for the original native bank and MUTATOR patches.
 
 ## Compatibility
 
-v0.3.0 was tested in Cubase on Windows x64. v0.4.0 loaded and played successfully in Cubase in the initial owner test. v0.4.1 requires fresh Windows CI and Cubase validation. Other DAWs remain untested.
-macOS is not currently supported.
+Windows x64, tested in Cubase by the project owner. Initial old-project
+compatibility, four-layer project recall, independent instances and offline WAV
+export passed. Other DAWs and operating systems have not been validated.
+This is an unsigned public beta.
+
+The plugin retains its original identity and parameter IDs. A is enabled
+by default; B, C and MUTATOR are off. Back up your previous plugin and projects
+before upgrading. Native layer chopping runs after its native effects;
+MUTATOR chopping precedes chorus and echo. The rhythmic clock follows host beat
+position when supplied, otherwise an internal 140 BPM clock. Each layer has its
+own chop depth; the pattern is shared, and selecting a MUTATOR factory patch
+also loads its shared rhythm settings. Enable layers before triggering notes.
 
 ## Installation
 
@@ -56,7 +59,9 @@ See [INSTALL.txt](INSTALL.txt).
 
 ## Source code
 
-The complete source archive includes the pinned DPF and Pugl dependencies.
+The complete corresponding source archive belongs with the Windows release
+and includes the pinned DPF and Pugl dependencies. The exact tested binary
+source revision and SHA-256 are in [TEST_RESULTS.txt](TEST_RESULTS.txt).
 See [LICENSING.md](LICENSING.md) for attribution and licence information.
 
 GPL-3.0-only.

@@ -167,7 +167,7 @@ All 160 factory presets, in original zero-based host parameter order.
 | 158 | PINK REESE | Bass | Root + sub octave | -12 | 0, 0, 0, -12 | C3 C3 C3 C2 |
 | 159 | AQUA BASS | Bass | Root + sub octave | -12 | 0, 0, 0, -12 | C3 C3 C3 C2 |
 
-## v0.4.0 integration candidate: MUTATOR factory starting patches
+## v0.4.1: MUTATOR factory starting patches
 
 Each native layer A, B and C uses the entire unchanged 160-preset bank above.
 MUTATOR's twelve original synthesis patches are selected on its editor page:

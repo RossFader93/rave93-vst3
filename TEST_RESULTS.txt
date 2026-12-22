@@ -101,3 +101,28 @@ unchanged. The four new sounds are original parameter starting points;
 their artistic character is subject to owner audition in Cubase.
 PENDING: Windows CI build, Cubase test of the four new buttons and sounds,
      along with remaining full DAW regression before public release.
+
+RAVE93 Native v0.4.1 - Owner Windows/Cubase validation (22 December 2026)
+PASS: Windows GitHub Actions tests and VST3 build.
+PASS: downloaded and installed inner VST3 SHA-256 matches the CI manifest.
+PASS: plugin loads and plays in Cubase, including the MUTATOR update.
+PASS: four-layer project save, close and reopen restores settings,
+      factory selections, chopper steps and MUTATOR controls.
+PASS: independent plugin instances and offline 16-bar WAV export;
+      owner reported no export/stability issues in that test.
+PASS: older v0.3.0 Cubase project copy retains original presets,
+      settings and sound.
+These are project-owner reports, not independently observed DAW tests.
+Other DAWs, platforms and exhaustive host automation/tempo behaviour
+remain unvalidated. Prior PENDING entries above are historical.
+
+Exact tested build source:
+9ff410ee5b0e300135d18ea10dbe6ce09738483c
+Exact tested Windows VST3 binary SHA-256:
+2A4EE7900EAE37D276199ED2CC89161CD61DF3B67652F2CE855E8188EBEB3646
+Artifact: RAVE93Native-v0.4.1-Windows-x64-MENTASM-CANDIDATE
+Build workflow pins DPF to 4238e1c7f0351bbe488d79f0899c540543ac7583.
+Keep that tested binary for public ZIP packaging; do not substitute a
+later CI binary without revalidation. Release documentation is updated
+after the binary's tested source commit. Publish matching complete
+corresponding source and verify final ZIP and extracted binary hashes.

@@ -1,39 +1,46 @@
 ﻿ROSS FADER // RAVE 93 NATIVE
-Version 0.4.1 - MENTASM Development Candidate
+Version 0.4.1 - Public Beta
 
-Windows 64-bit VST3 instrument. Not yet DAW-validated.
-The v0.3.0 release remains the stable public beta. Back up your currently
-installed working version (including v0.4.0 if installed). This candidate uses the
-same VST3 identity; do not keep both versions in scanned plugin folders.
+Windows 64-bit VST3 instrument. Tested in Cubase by the project owner.
+Other DAWs and operating systems remain untested. This is unsigned.
 
-BEFORE INSTALLING
-1. Confirm all Windows CI steps are green and the build artifact reports
-   the intended development commit. Verify the binary's SHA256 against
-   SHA256SUMS.txt.
-2. Close your DAW. Back up the entire installed working
-   RAVE93Native.vst3 folder to a location outside all VST3 scan paths.
-   Back up any Cubase projects; use disposable project copies for testing.
-3. Extract the candidate ZIP. Replace the complete old VST3 bundle with
-   the complete candidate RAVE93Native.vst3 folder at:
+INSTALLATION / UPGRADING
+1. Close your DAW.
+2. If upgrading, back up the entire existing RAVE93Native.vst3 folder
+   outside all VST3 scan locations. Back up your Cubase projects.
+   This release uses the same plugin identity as v0.3.0; do not keep
+   multiple versions in scanned plugin folders.
+3. Extract the Windows x64 ZIP. Copy or replace the entire
+   RAVE93Native.vst3 folder at:
    C:\Program Files\Common Files\VST3
-4. Reopen your DAW and rescan if needed. Test a copy of a legacy project:
-   preset, automation, sound and project save/reopen.
-5. In a fresh project, test each layer solo, then all layers together;
-   test key splits, chopper tempo, sustain, stop, pitch bends, audition,
-   several instances and offline export. Record CPU use and any errors.
-6. If there is any issue, close the DAW, move the candidate outside scan
-   paths and restore the complete previous working backup. Rescan.
+   Do not copy just the inner VST3 binary.
+4. Restart your DAW and rescan plugins if necessary.
+5. Open a fresh instrument track and load RAVE 93. Test a copy of an
+   old project before overwriting any important saved project.
+6. If you encounter an issue, close the DAW, move the new bundle outside
+   every scan path, restore the previous complete bundle and rescan.
 
-USING THE NEW LAYERS
-A/B/C: each can select any of 160 original presets. Only A is enabled
-by default. MUTATOR: Alpha-style PWM saw/pulse, stack and hybrid modes;
-pitch shape, modulation, filter, drive, stereo chorus, echo and chopper.
-Twelve factory starting patches include four dedicated Mentasm variations.
-Mixer: turn layers on/off and adjust level, pan, low/high MIDI keys,
-chop depth and master output. The chopper's pattern is shared; depth and
-FX placement differ by layer. Audition keys play all enabled layers
-within their MIDI key ranges. Enable layers before triggering MIDI.
+USING THE FOUR LAYERS
+A/B/C: each can select any of 160 original factory presets. Only A is
+enabled by default. MUTATOR: 12 hoover, Mentasm-style and hybrid factory
+starting patches. Turn MUTATOR on before playing notes to hear it.
+Mixer: adjust each layer's level, stereo balance, MIDI key limits and
+chop depth. The master controls total output. Each layer has four voices.
+Chopper: edit the shared 16-step pattern, division, swing and gate on
+the MUTATOR page. Native layers can be chopped with MUTATOR disabled.
+Each layer has its own depth; changing a MUTATOR factory preset also
+loads its shared rhythm settings. Native chops follow native effects;
+MUTATOR chop precedes chorus and echo.
+Audition: editor keys play all enabled layers within their key ranges.
 
-A candidate must not be publicly released before Windows DAW testing.
-Source: https://github.com/RossFader93/rave93-vst3
-Ross Fader Music: https://www.youtube.com/@RossFaderMusic
+SEE ALSO
+PRESETS.md - native bank, chord voicings and MUTATOR factory settings
+RELEASE_NOTES.md - updates, compatibility and limitations
+TEST_RESULTS.txt - documented test results and tested binary SHA-256
+LICENSING.md and LICENSE - licence and attribution
+
+SOURCE CODE AND DOWNLOADS
+https://github.com/RossFader93/rave93-vst3/releases
+
+ROSS FADER MUSIC
+https://www.youtube.com/@RossFaderMusic
