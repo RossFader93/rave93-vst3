@@ -28,7 +28,7 @@ protected:
  const char* getLabel() const override {return "RAVE93";}
  const char* getMaker() const override {return "Ross Fader";}
  const char* getLicense() const override {return "GPL-3.0-only";}
- uint32_t getVersion() const override {return d_version(0,4,0);}
+ uint32_t getVersion() const override {return d_version(0,4,1);}
  int64_t getUniqueId() const override {return d_cconst('R','F','9','3');}
  const char* getDescription() const override {return "Jungle technology: four-layer RAVE 93 native synthesiser with MUTATOR.";}
  const char* getHomePage() const override {return "https://rossfader93.github.io/rave93/";}

@@ -33,6 +33,11 @@ constexpr MutControl mutControls[]={
 };
 constexpr const char* mixNames[]={"LEVEL","PAN","LOW KEY","HIGH KEY","CHOP"};
 constexpr float mixX[]={320,451,582,713,844};
+// Keep the original eight shortcuts in their original row; the four
+// dedicated Mentasm sounds occupy a full-width second row.
+constexpr float factoryX(unsigned i){return i<8?20+i*123:20+(i-8)*246;}
+constexpr float factoryY(unsigned i){return i<8?429:461;}
+constexpr float factoryW(unsigned i){return i<8?120:243;}
 constexpr unsigned mixIds(unsigned row,unsigned col){
  return col==0?rave93::levelParam[row]:col==1?rave93::panParam[row]:col==2?rave93::lowParam[row]:col==3?rave93::highParam[row]:rave93::chopParam[row];
 }
@@ -278,15 +283,15 @@ class Rave93UI final : public UI {
   for(unsigned i=0;i<mutator::factoryCount;++i){
    const auto f=mutator::factory(i);bool match=true;
    for(unsigned j=0;j<mutator::Count;++j)if(std::abs(all[rave93::MutStart+j]-f[j])>.001f){match=false;break;}
-   button(20+i*123,429,120,28,mutator::factoryNames[i],match,i<2?aqua:pink);
+   button(factoryX(i),factoryY(i),factoryW(i),28,mutator::factoryNames[i],match,i<2?aqua:(i<8?pink:purple));
   }
-  box(20,469,984,135,panel,8);outline(20,469,984,135,edge,8);
-  txt(32,485,12,purple,"SHARED 16-STEP CHOPPER",true);
-  txt(991,485,10,muted,"Click to toggle / drag or scroll for step level",false,ALIGN_RIGHT);
+  box(20,497,984,107,panel,8);outline(20,497,984,107,edge,8);
+  txt(32,511,12,purple,"SHARED 16-STEP CHOPPER",true);
+  txt(991,511,10,muted,"Click to toggle / drag or scroll for step level",false,ALIGN_RIGHT);
   for(unsigned i=0;i<16;++i){
    float x=26+61*i,v=all[rave93::MutStart+mutator::Step1+i]*.01f;
-   box(x,501,56,69,dark,4);if(v>0)box(x+2,503+65*(1-v),52,65*v,i%4==0?pink:purple,3);
-   outline(x,501,56,69,edge,4);
+   box(x,525,56,45,dark,4);if(v>0)box(x+2,527+41*(1-v),52,41*v,i%4==0?pink:purple,3);
+   outline(x,525,56,45,edge,4);
    char b[24];std::snprintf(b,sizeof(b),"%02u %.0f%%",i+1,v*100);txt(x+28,584,10,white,b,false,ALIGN_CENTER);
   }
  }
@@ -299,7 +304,7 @@ class Rave93UI final : public UI {
   }return false;
  }
  int stepHit(float x,float y)const{
-  if(page==3&&inside(x,y,26,501,976,89))return intClamp(int((x-26)/61),0,15);
+  if(page==3&&inside(x,y,26,525,976,65))return intClamp(int((x-26)/61),0,15);
   return -1;
  }
  void drawMixer(){
@@ -369,7 +374,7 @@ class Rave93UI final : public UI {
    if(n<=127&&(r||g))txt(x+keyW*.29f,keyY+32,10,bg,pitchName(n),true,ALIGN_CENTER);
   }
   txt(26,747,10,muted,"Audition plays all enabled layers within their key ranges.");
-  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.4.0 DEV",true,ALIGN_RIGHT);
+  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.4.1 DEV",true,ALIGN_RIGHT);
  }
 public:
  Rave93UI():UI(W,H,true){
@@ -436,7 +441,7 @@ protected:
     startRaw(p,y);dragValue=all[p]>0?0:100;setRaw(p,dragValue);return true;}
    if(e.button!=1)return false;
    if(page==3){
-    for(unsigned j=0;j<mutator::factoryCount;++j)if(inside(x,y,20+j*123,429,120,28)){
+    for(unsigned j=0;j<mutator::factoryCount;++j)if(inside(x,y,factoryX(j),factoryY(j),factoryW(j),28)){
       endNote();const auto f=mutator::factory(j);for(unsigned q=0;q<mutator::Count;++q)singleRaw(rave93::MutStart+q,f[q]);
       repaint();return true;
     }

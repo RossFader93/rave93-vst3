@@ -32,6 +32,16 @@ static std::vector<Stereo> scenario(double rate,unsigned block){
 }
 int main(){
  auto start=std::chrono::steady_clock::now();
+ static_assert(factoryCount==12,"All twelve original factory starting patches must be available");
+ for(unsigned i=0;i<factoryCount;++i){
+  const auto p=factory(i);
+  for(unsigned j=0;j<Count;++j)assert(p[j]==valid(j,p[j]));
+  for(unsigned j=0;j<i;++j)assert(p!=factory(j));
+ }
+ assert(factory(8)[Morph]<20&&factory(9)[Cutoff]<factory(8)[Cutoff]);
+ assert(factory(10)[PitchSweep]>factory(8)[PitchSweep]&&factory(10)[PwmRate]>factory(8)[PwmRate]);
+ assert(factory(11)[Chop]==100&&factory(11)[Division]==3);
+ std::cout<<"PASS twelve distinct, valid factory starting patches, including four Mentasm variations\n";
  for(double sr:{44100.,48000.,96000.}){
   for(unsigned preset=0;preset<factoryCount;++preset){
    Engine e;e.prepare(sr);auto p=factory(preset);e.setParams(p,true);

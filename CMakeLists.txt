@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(RAVE93Native VERSION 0.4.0 LANGUAGES C CXX)
+project(RAVE93Native VERSION 0.4.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(RAVE93_BUILD_VST3 "Build the VST3 plugin using DISTRHO Plugin Framework" ON)

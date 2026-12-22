@@ -85,3 +85,19 @@ PENDING: Windows CI, actual Cubase plugin loading and UI/MIDI feedback,
      legacy project/automation restore, host tempo sync, live performance,
      multiple instances, VST3 state recall, and offline export.
 Do not publish this candidate until the target DAW checks pass.
+
+RAVE93 Native v0.4.1 - Mentasm Development Candidate
+Base revision: 9e47810843034c110dbf3bb97f97512ce80e60f9.
+The v0.4.0 Windows CI and initial Cubase load/play test passed, as reported
+by the project owner. Full DAW regression remains pending.
+PASS all twelve MUTATOR factory starting patches are distinct, in parameter
+     bounds, nonzero and finite across six MIDI notes at 44.1/48/96 kHz.
+PASS release, MIDI, transport/chopper, block invariance, extreme automation
+     and isolation checks from the existing MUTATOR suite.
+PASS complete layered engine suite (including legacy bitwise regression).
+PASS editor and wrapper syntax with mock headers; preview checked for layout.
+Existing parameter IDs, DSP engine and first eight MUTATOR presets are
+unchanged. The four new sounds are original parameter starting points;
+their artistic character is subject to owner audition in Cubase.
+PENDING: Windows CI build, Cubase test of the four new buttons and sounds,
+     along with remaining full DAW regression before public release.

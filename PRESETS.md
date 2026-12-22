@@ -170,7 +170,7 @@ All 160 factory presets, in original zero-based host parameter order.
 ## v0.4.0 integration candidate: MUTATOR factory starting patches
 
 Each native layer A, B and C uses the entire unchanged 160-preset bank above.
-MUTATOR's eight original synthesis patches are selected on its editor page:
+MUTATOR's twelve original synthesis patches are selected on its editor page:
 
 | Name | Starting character |
 | --- | --- |
@@ -182,6 +182,10 @@ MUTATOR's eight original synthesis patches are selected on its editor page:
 | AMEN CHOP | Syncopated chopped hybrid |
 | DARK ROLLER | Darker PWM and slower rhythmic motion |
 | WIDE SIGNAL | Broad detune, chorus and echo |
+| MENTASM 91 | Phase-aligned PWM saw/pulse, rising and rebounding pitch, bright drive |
+| DARK MENTASM | Lower cutoff and more sub, weightier pitch sweep |
+| MUTATED MENTASM | Exaggerated pitch rebound, fast PWM, detuned stack and drive |
+| MENTASM CHOP | Mentasm-style oscillator, shared syncopated 16-step chopper |
 
 Selecting a MUTATOR patch updates its sound parameters and shared chopper.
 Default layer A is enabled; B, C and MUTATOR are disabled.

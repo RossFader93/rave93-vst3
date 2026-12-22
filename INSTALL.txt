@@ -1,15 +1,16 @@
 ﻿ROSS FADER // RAVE 93 NATIVE
-Version 0.4.0 - MUTATOR Integration Development Candidate
+Version 0.4.1 - MENTASM Development Candidate
 
 Windows 64-bit VST3 instrument. Not yet DAW-validated.
-The v0.3.0 release remains the stable public beta. This candidate uses the
+The v0.3.0 release remains the stable public beta. Back up your currently
+installed working version (including v0.4.0 if installed). This candidate uses the
 same VST3 identity; do not keep both versions in scanned plugin folders.
 
 BEFORE INSTALLING
 1. Confirm all Windows CI steps are green and the build artifact reports
    the intended development commit. Verify the binary's SHA256 against
    SHA256SUMS.txt.
-2. Close your DAW. Back up the entire installed v0.3.0
+2. Close your DAW. Back up the entire installed working
    RAVE93Native.vst3 folder to a location outside all VST3 scan paths.
    Back up any Cubase projects; use disposable project copies for testing.
 3. Extract the candidate ZIP. Replace the complete old VST3 bundle with
@@ -21,12 +22,13 @@ BEFORE INSTALLING
    test key splits, chopper tempo, sustain, stop, pitch bends, audition,
    several instances and offline export. Record CPU use and any errors.
 6. If there is any issue, close the DAW, move the candidate outside scan
-   paths and restore the complete v0.3.0 backup. Rescan.
+   paths and restore the complete previous working backup. Rescan.
 
 USING THE NEW LAYERS
 A/B/C: each can select any of 160 original presets. Only A is enabled
 by default. MUTATOR: Alpha-style PWM saw/pulse, stack and hybrid modes;
 pitch shape, modulation, filter, drive, stereo chorus, echo and chopper.
+Twelve factory starting patches include four dedicated Mentasm variations.
 Mixer: turn layers on/off and adjust level, pan, low/high MIDI keys,
 chop depth and master output. The chopper's pattern is shared; depth and
 FX placement differ by layer. Audition keys play all enabled layers

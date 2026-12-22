@@ -59,6 +59,6 @@ jobs:
           sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RAVE93Native-v0.4.0-Windows-x64-INTEGRATION-CANDIDATE
+          name: RAVE93Native-v0.4.1-Windows-x64-MENTASM-CANDIDATE
           path: dist/
           if-no-files-found: error

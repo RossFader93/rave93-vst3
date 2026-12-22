@@ -67,7 +67,7 @@ inline float valid(unsigned index,float v) noexcept {
 }
 inline constexpr const char* divisionNames[]={"1/4","1/8","1/8T","1/16","1/16T","1/32"};
 inline constexpr double stepsPerBeat[]={1,2,3,4,6,8};
-inline constexpr const char* factoryNames[]={"ALPHA CLASSIC","STACK HOOVER","HYBRID 93","RAVE SCREAM","DIVE BOMB","AMEN CHOP","DARK ROLLER","WIDE SIGNAL"};
+inline constexpr const char* factoryNames[]={"ALPHA CLASSIC","STACK HOOVER","HYBRID 93","RAVE SCREAM","DIVE BOMB","AMEN CHOP","DARK ROLLER","WIDE SIGNAL","MENTASM 91","DARK MENTASM","MUTATED MENTASM","MENTASM CHOP"};
 inline constexpr unsigned factoryCount=sizeof(factoryNames)/sizeof(factoryNames[0]);
 inline Params factory(unsigned i) noexcept {
  auto p=defaults();
@@ -80,6 +80,32 @@ inline Params factory(unsigned i) noexcept {
   case 5:p[Morph]=65;p[PitchSweep]=14;p[Octave]=110;p[Drive]=56;p[Chop]=100;p[Gate]=83;p[Swing]=22;p[Chorus]=62;break;
   case 6:p[Morph]=22;p[PitchSweep]=4;p[Cutoff]=62;p[Resonance]=38;p[Sub]=60;p[Chop]=64;p[Division]=1;p[Gate]=86;p[Delay]=18;break;
   case 7:p[Morph]=83;p[Detune]=33;p[PitchSweep]=6;p[Octave]=105;p[Chorus]=88;p[ChorusRate]=.62f;p[Delay]=22;p[Release]=640;break;
+  // Dedicated original Mentasm-style variations, based on the phase-aligned
+  // PWM saw/pulse oscillator, with a small controllable detuned stack.
+  case 8:
+   p[Morph]=6;p[Octave]=92;p[Detune]=13;p[Width]=56;p[PwmDepth]=39;p[PwmRate]=4.5f;
+   p[Sub]=29;p[Noise]=2;p[PitchSweep]=16;p[Rebound]=92;p[PitchTime]=850;
+   p[Cutoff]=93;p[Resonance]=24;p[Drive]=36;p[Attack]=6;p[Release]=360;
+   p[Chorus]=70;p[ChorusRate]=.81f;break;
+  case 9:
+   p[Morph]=12;p[Octave]=77;p[Detune]=17;p[Width]=62;p[PwmDepth]=35;p[PwmRate]=3.2f;
+   p[Sub]=52;p[Noise]=3;p[PitchSweep]=10;p[Rebound]=85;p[PitchTime]=980;
+   p[Cutoff]=65;p[Resonance]=35;p[Drive]=54;p[Attack]=8;p[Release]=420;
+   p[Chorus]=57;p[ChorusRate]=.68f;p[Delay]=10;break;
+  case 10:
+   p[Morph]=36;p[Octave]=125;p[Detune]=28;p[Width]=52;p[PwmDepth]=45;p[PwmRate]=8.7f;
+   p[Sub]=21;p[Noise]=9;p[PitchSweep]=24;p[Rebound]=144;p[PitchTime]=520;
+   p[Cutoff]=97;p[Resonance]=38;p[Drive]=77;p[Attack]=4;p[Release]=250;
+   p[Chorus]=76;p[ChorusRate]=1.3f;p[Delay]=13;p[Feedback]=30;break;
+  case 11:
+   p[Morph]=15;p[Octave]=106;p[Detune]=18;p[Width]=57;p[PwmDepth]=40;p[PwmRate]=5.6f;
+   p[Sub]=32;p[Noise]=3;p[PitchSweep]=14;p[Rebound]=102;p[PitchTime]=690;
+   p[Cutoff]=89;p[Resonance]=28;p[Drive]=47;p[Attack]=5;p[Release]=290;
+   p[Chorus]=65;p[ChorusRate]=.9f;p[Delay]=16;p[Feedback]=29;
+   p[Chop]=100;p[Division]=3;p[Swing]=18;p[Gate]=82;
+   { constexpr float pattern[]={100,0,75,0,100,45,0,85,100,0,70,35,100,0,80,0};
+     for(unsigned j=0;j<16;++j)p[Step1+j]=pattern[j]; }
+   break;
   default:break;
  }return p;
 }
