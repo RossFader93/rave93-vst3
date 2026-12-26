@@ -41,7 +41,7 @@ jobs:
           test -f "$bundle/Contents/Info.plist"
           test -f "$binary"
           lipo -info "$binary"
-          lipo -verify_arch x86_64 arm64 "$binary"
+          lipo "$binary" -verify_arch x86_64 arm64
           (cd "$bundle/Contents/Resources" && shasum -a 256 -c ../../../../../resources/PIANO_BANK_SHA256.txt)
           test -f "$bundle/Contents/Resources/PIANO_SAMPLE_ATTRIBUTION.txt"
           test -f "$bundle/Contents/Resources/Salamander-CC-BY-3.0.txt"
