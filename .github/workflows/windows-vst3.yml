@@ -44,9 +44,7 @@ jobs:
       - name: Verify Windows x64 bundle and package test artifact
         run: |
           test -f build/bin/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3
-          for v in 8 13 16; do
-            cmp "resources/RAVE93_Piano_v${v}.pcm" "build/bin/RAVE93Native.vst3/Contents/Resources/RAVE93_Piano_v${v}.pcm"
-          done
+          (cd build/bin/RAVE93Native.vst3/Contents/Resources && sha256sum -c ../../../../../resources/PIANO_BANK_SHA256.txt) || exit 1
           test -f build/bin/RAVE93Native.vst3/Contents/Resources/PIANO_SAMPLE_ATTRIBUTION.txt
           test -f build/bin/RAVE93Native.vst3/Contents/Resources/Salamander-CC-BY-3.0.txt
           mkdir -p dist
