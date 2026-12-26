@@ -2,7 +2,7 @@ name: Native VST3 prototype (Windows x64)
 on:
   workflow_dispatch:
   push:
-    branches: [main, native-ui-dev, mutator-integration-dev]
+    branches: [main, native-ui-dev, mutator-integration-dev, piano-syndicate-dev, piano-mkiii-dev]
 permissions:
   contents: read
 jobs:
@@ -44,10 +44,16 @@ jobs:
       - name: Verify Windows x64 bundle and package test artifact
         run: |
           test -f build/bin/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3
+          for v in 8 13 16; do
+            cmp "resources/RAVE93_Piano_v${v}.pcm" "build/bin/RAVE93Native.vst3/Contents/Resources/RAVE93_Piano_v${v}.pcm"
+          done
+          test -f build/bin/RAVE93Native.vst3/Contents/Resources/PIANO_SAMPLE_ATTRIBUTION.txt
+          test -f build/bin/RAVE93Native.vst3/Contents/Resources/Salamander-CC-BY-3.0.txt
           mkdir -p dist
           cp -r build/bin/RAVE93Native.vst3 dist/
-          cp README.md LICENSE LICENSING.md INSTALL.txt PRESETS.md TEST_RESULTS.txt dist/
+          cp README.md LICENSE LICENSING.md INSTALL.txt PRESETS.md TEST_RESULTS.txt PIANO_SYNDICATE.md dist/
           cp LICENSES/DejaVu.txt dist/DejaVu-LICENSE.txt
+          cp LICENSES/Salamander-CC-BY-3.0.txt resources/PIANO_SAMPLE_ATTRIBUTION.txt dist/
           git rev-parse HEAD > dist/BUILD_SOURCE_COMMIT.txt
           git -C DPF rev-parse HEAD > dist/DPF_REVISION.txt
           git -C DPF submodule status --recursive >> dist/DPF_REVISION.txt
@@ -56,9 +62,9 @@ jobs:
           if grep -Ei 'DLL Name: (libgcc_s.*|libstdc\+\+.*|libwinpthread.*)\.dll' dist/DEPENDENCIES.txt; then
             echo "Unexpected compiler runtime DLL dependency"; exit 1
           fi
-          sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 > dist/SHA256SUMS.txt
+          sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 dist/RAVE93Native.vst3/Contents/Resources/*.pcm > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RAVE93Native-v0.4.1-Windows-x64-MENTASM-CANDIDATE
+          name: RAVE93Native-v0.5.0-Windows-x64-PCM-CANDIDATE
           path: dist/
           if-no-files-found: error

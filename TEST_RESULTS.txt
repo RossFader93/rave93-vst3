@@ -126,3 +126,21 @@ Keep that tested binary for public ZIP packaging; do not substitute a
 later CI binary without revalidation. Release documentation is updated
 after the binary's tested source commit. Publish matching complete
 corresponding source and verify final ZIP and extracted binary hashes.
+
+RAVE93 Native v0.5.0 - PCM PIANO SYNDICATE MKIII candidate
+Basis: v0.4.1 public beta source and documentation.
+PASS: native-engine, voice-display, MUTATOR, layered-engine regression
+      suites in local GCC C++17 release mode with assertions.
+PASS: all 160 native sounds, 20,480 legacy MIDI/preset combinations,
+      and twelve MUTATOR presets; exact legacy engine and MUTATOR solo
+      output verified by existing integration tests.
+PASS: complete 90-sample bank and missing-bank silence.
+PASS: six distinct finite, audible PCM presets at 44.1/48/96 kHz.
+PASS: all chord modes, custom deduplication, inversions, spread,
+      MIDI bounds, sustain, note-off, voice stealing and channel handling.
+PASS: velocity dynamics, automation extremes, independent instances.
+PASS: piano split, note-off after split change, piano chopper with
+      MUTATOR disabled, transport stop, five-layer mix, mute.
+PENDING: actual DPF Windows build, Cubase sound/latency verification,
+         older-project recall, automation, export, memory and CPU in host.
+This is a development candidate. Do not replace the public release yet.

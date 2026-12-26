@@ -18,7 +18,7 @@ using rave93::Preset;using rave93::Gain;using rave93::Cutoff;using rave93::Attac
 using rave93::Release;using rave93::Space;using rave93::InputCount;using rave93::Count;
 using rave93::Voice1;using rave93::LastTrigger;using rave93::DisplayVoice;using rave93::catalog;
 constexpr int W=1024,H=760;
-constexpr const char* pageNames[]={"LAYER A","LAYER B","LAYER C","MUTATOR","MIXER"};
+constexpr const char* pageNames[]={"LAYER A","LAYER B","LAYER C","MUTATOR","PIANO","MIXER"};
 struct RGB { int r,g,b; };
 constexpr RGB bg{10,13,26}, panel{19,25,43}, edge{43,59,79}, dark{9,15,29},
  aqua{68,250,220}, pink{255,91,172}, white{232,245,249}, muted{149,172,189}, purple{190,153,255}, yellow{249,221,126};
@@ -31,6 +31,18 @@ constexpr MutControl mutControls[]={
  {mutator::Chorus,82,369,"CHORUS",aqua},{mutator::ChorusRate,204,369,"CHO RATE",aqua},{mutator::Delay,326,369,"ECHO",aqua},{mutator::Feedback,448,369,"FEEDBACK",aqua},
  {mutator::Chop,574,369,"CHOP",purple},{mutator::Division,696,369,"DIVISION",purple},{mutator::Swing,818,369,"SWING",purple},{mutator::Gate,940,369,"GATE",purple}
 };
+constexpr MutControl pianoControls[]={
+ {piano::Hammer,402,160,"HAMMER",yellow},{piano::Brightness,510,160,"BRIGHT",yellow},{piano::Body,618,160,"BODY",yellow},
+ {piano::Detune,726,160,"DETUNE",yellow},{piano::Attack,834,160,"ATTACK",yellow},{piano::Release,942,160,"RELEASE",yellow},
+ {piano::Crunch,402,245,"CRUNCH",pink},{piano::Drive,510,245,"DRIVE",pink},{piano::Chorus,618,245,"CHORUS",aqua},
+ {piano::Space,726,245,"SPACE",aqua},{piano::Echo,834,245,"ECHO",aqua},{piano::Feedback,942,245,"FEEDBACK",aqua}
+};
+constexpr MutControl pianoMini[]={
+ {piano::Velocity,358,384,"VELOCITY",aqua},{piano::Inversion,519,384,"INVERSION",yellow},{piano::Spread,680,384,"SPREAD",yellow},{piano::Double,841,384,"SUB OCT",yellow},
+ {piano::Interval1,358,427,"CUSTOM 1",purple},{piano::Interval2,519,427,"CUSTOM 2",purple},{piano::Interval3,680,427,"CUSTOM 3",purple},{piano::Interval4,841,427,"CUSTOM 4",purple}
+};
+constexpr float tabX=410,tabStep=98,tabWidth=95;
+constexpr float mixTop=130,mixStride=84;
 constexpr const char* mixNames[]={"LEVEL","PAN","LOW KEY","HIGH KEY","CHOP"};
 constexpr float mixX[]={320,451,582,713,844};
 // Keep the original eight shortcuts in their original row; the four
@@ -66,7 +78,7 @@ class Rave93UI final : public UI {
  std::array<int,160> filtered{};
  std::array<DisplayVoice,rave93::voice_count> live{};
  DisplayVoice lastTrigger{};
- int filterCount=0,first=0,group=0,drag=-1,octave=0,held=-1,example=60;
+ int filterCount=0,first=0,group=0,drag=-1,octave=0,held=-1,example=60,pianoFirst=0;
  float dragY=0,dragValue=0;
  bool searchFocus=false;
  std::string query;
@@ -102,14 +114,15 @@ class Rave93UI final : public UI {
   v=rave93::validLayer(p,v);if(all[p]==v)return;
   all[p]=v;setParameterValue(p,v);
   if(page<3){syncLegacy();if(p==mapped(Preset))reveal();}
+  if(p==rave93::PianoStart+piano::Preset)revealPiano();
   repaint();
  }
  void change(uint32_t p,float v){if(p<InputCount)setRaw(mapped(p),v);}
  void singleRaw(unsigned p,float v){editParameter(p,true);setRaw(p,v);editParameter(p,false);}
  void single(uint32_t p,float v){singleRaw(mapped(p),v);}
  void selectPage(unsigned p){
-  if(p>=5||p==page)return;
-  endNote();page=p;searchFocus=false;first=group=0;query.clear();syncLegacy();rebuild(true);
+  if(p>=6||p==page)return;
+  endNote();page=p;searchFocus=false;first=group=0;query.clear();syncLegacy();revealPiano();rebuild(true);
  }
  void startRaw(unsigned p,float y){directDrag=true;drag=int(p);dragY=y;dragValue=all[p];editParameter(p,true);}
  void startLegacy(unsigned p,float y){directDrag=false;drag=int(p);dragY=y;dragValue=values[p];editParameter(mapped(p),true);}
@@ -259,12 +272,15 @@ class Rave93UI final : public UI {
   if(p==rave93::MutStart+mutator::PwmRate||p==rave93::MutStart+mutator::ChorusRate){
    char b[24];std::snprintf(b,sizeof(b),"%.1f Hz",all[p]);return b;
   }
-  for(unsigned j=0;j<4;++j)if(p==rave93::lowParam[j]||p==rave93::highParam[j])return pitchName(int(all[p]));
+  if(p==rave93::PianoStart+piano::Double)return all[p]>0?"ON":"OFF";
+  if(p==rave93::PianoStart+piano::Spread)return all[p]<.5f?"CLOSE":all[p]<1.5f?"WIDE":"OPEN";
+  if(p>=rave93::PianoStart+piano::Hammer&&p<=rave93::PianoStart+piano::Feedback){char b[16];std::snprintf(b,sizeof(b),"%+.0f",all[p]);return b;}
+  for(unsigned j=0;j<rave93::LayerCount;++j)if(p==rave93::lowParam[j]||p==rave93::highParam[j])return pitchName(int(all[p]));
   const auto d=rave93::descriptor(p);char b[32];std::snprintf(b,sizeof(b),"%.0f%s%s",all[p],d.unit[0]&&d.unit[0]!='%'?" ":"",d.unit);return b;
  }
  float normalized(unsigned p)const{const auto d=rave93::descriptor(p);return (all[p]-d.lo)/(d.hi-d.lo);}
- void drawMutKnob(const MutControl& c){
-  unsigned p=rave93::MutStart+c.p;float f=normalized(p),x=c.x,y=c.y;
+ void drawRawKnob(const MutControl& c,unsigned base){
+  unsigned p=base+c.p;float f=normalized(p),x=c.x,y=c.y;
   for(int i=0;i<=26;++i){float a=(-135+270.f*i/26)*.01745329f;
    line(x+std::sin(a)*30,y-std::cos(a)*30,x+std::sin(a)*35,y-std::cos(a)*35,i<=int(f*26)?c.c:edge,i%5==0?2:1);}
   disc(x,y,25,dark);ring(x,y,25,edge,1.5f);disc(x,y,20,panel);
@@ -279,15 +295,18 @@ class Rave93UI final : public UI {
   box(520,102,484,200,panel,8);outline(520,102,484,200,edge,8);txt(532,115,12,pink,"PITCH / FILTER / AMP",true);
   box(20,312,490,105,panel,8);outline(20,312,490,105,edge,8);txt(32,325,12,aqua,"STEREO FX",true);
   box(520,312,484,105,panel,8);outline(520,312,484,105,edge,8);txt(532,325,12,purple,"RHYTHMIC MOTION",true);
-  for(const auto& c:mutControls)drawMutKnob(c);
+  for(const auto& c:mutControls)drawRawKnob(c,rave93::MutStart);
   for(unsigned i=0;i<mutator::factoryCount;++i){
    const auto f=mutator::factory(i);bool match=true;
    for(unsigned j=0;j<mutator::Count;++j)if(std::abs(all[rave93::MutStart+j]-f[j])>.001f){match=false;break;}
    button(factoryX(i),factoryY(i),factoryW(i),28,mutator::factoryNames[i],match,i<2?aqua:(i<8?pink:purple));
   }
+  drawChopper();
+ }
+ void drawChopper(){
   box(20,497,984,107,panel,8);outline(20,497,984,107,edge,8);
   txt(32,511,12,purple,"SHARED 16-STEP CHOPPER",true);
-  txt(991,511,10,muted,"Click to toggle / drag or scroll for step level",false,ALIGN_RIGHT);
+  txt(991,511,10,muted,page==4?"Division / swing / gate on MUTATOR  |  click or drag steps":"Click to toggle / drag or scroll for step level",false,ALIGN_RIGHT);
   for(unsigned i=0;i<16;++i){
    float x=26+61*i,v=all[rave93::MutStart+mutator::Step1+i]*.01f;
    box(x,525,56,45,dark,4);if(v>0)box(x+2,527+41*(1-v),52,41*v,i%4==0?pink:purple,3);
@@ -295,36 +314,88 @@ class Rave93UI final : public UI {
    char b[24];std::snprintf(b,sizeof(b),"%02u %.0f%%",i+1,v*100);txt(x+28,584,10,white,b,false,ALIGN_CENTER);
   }
  }
+ int pianoPreset()const{return intClamp(int(all[rave93::PianoStart+piano::Preset]),0,int(piano::presetCount)-1);}
+ piano::Params pianoParams()const{
+  piano::Params p{};for(unsigned i=0;i<piano::Count;++i)p[i]=all[rave93::PianoStart+i];return p;
+ }
+ void revealPiano(){const int p=pianoPreset();if(p<pianoFirst)pianoFirst=p;else if(p>=pianoFirst+15)pianoFirst=p-14;pianoFirst=intClamp(pianoFirst,0,std::max(0,int(piano::presetCount)-15));}
+ void selectPiano(int p){endNote();singleRaw(rave93::PianoStart+piano::Preset,float(intClamp(p,0,int(piano::presetCount)-1)));revealPiano();}
+ void drawPiano(){
+  box(20,102,318,385,panel,8);outline(20,102,318,385,edge,8);
+  txt(32,118,12,yellow,"PIANO SYNDICATE",true);txt(326,118,10,muted,"6 / FACTORY",false,ALIGN_RIGHT);
+  box(30,137,298,300,dark,4);
+  for(int i=0;i<15;++i){
+   const int id=pianoFirst+i;if(id>=int(piano::presetCount))break;
+   const float y=137+i*20;const bool active=id==pianoPreset();
+   if(active){box(31,y+1,294,18,RGB{60,49,63},3);box(31,y+2,3,16,yellow,1);}
+   else if(i%2)box(31,y+1,294,18,RGB{14,22,37},2);
+   char b[12];std::snprintf(b,sizeof(b),"%02d",id+1);txt(40,y+10,10,active?yellow:muted,b);
+   txt(66,y+10,11,active?white:muted,piano::patches[id].name,active);
+   if(active)txt(319,y+10,10,yellow,"*",true,ALIGN_RIGHT);
+  }
+  txt(42,283,11,all[rave93::PianoReady]>.5f?aqua:pink,all[rave93::PianoReady]>.5f?"PCM BANK READY":"PCM BANK NOT READY",true);
+  txt(42,307,10,muted,"90 stereo samples / 3 velocity layers");
+  txt(42,328,10,muted,"30 sampled notes across the keyboard");
+  txt(42,451,10,muted,"Click a preset to load");
+  txt(31,476,10,purple,"CHOP DEPTH",true);
+  box(133,469,138,13,dark,3);box(135,471,134*normalized(rave93::PChop),9,purple,2);
+  txt(319,476,11,white,valueText(rave93::PChop),true,ALIGN_RIGHT);
+  box(348,102,656,199,panel,8);outline(348,102,656,199,edge,8);
+  txt(360,117,12,yellow,piano::patches[pianoPreset()].name,true);
+  txt(681,117,10,muted,"TONE OFFSETS",false,ALIGN_CENTER);
+  txt(992,117,10,muted,piano::familyNames[piano::patches[pianoPreset()].family],false,ALIGN_RIGHT);
+  for(const auto& q:pianoControls)drawRawKnob(q,rave93::PianoStart);
+  box(348,310,656,177,panel,8);outline(348,310,656,177,edge,8);
+  txt(360,321,10,yellow,"CHORD MACHINE  /  SELECT MODE",true);
+  const auto p=pianoParams();
+  for(unsigned i=0;i<piano::ChordCount;++i)
+   button(358+(i%7)*91,331+(i/7)*27,88,24,piano::chordNames[i],unsigned(p[piano::Chord])==i,i==0?aqua:yellow);
+  for(const auto& q:pianoMini){
+   const unsigned id=rave93::PianoStart+q.p;
+   txt(q.x+75,q.y+6,10,q.c,q.text,true,ALIGN_CENTER);
+   box(q.x+4,q.y+14,142,6,dark,2);box(q.x+5,q.y+15,140*normalized(id),4,q.c,2);
+   txt(q.x+75,q.y+29,10,white,valueText(id),true,ALIGN_CENTER);
+  }
+  const int root=held>=0?held:example;
+  const auto chord=piano::voicing(root,p);
+  std::string notes;for(unsigned j=0;j<chord.count;++j){if(j)notes+="  ";notes+=pitchName(chord.notes[j]);}
+  txt(360,477,10,muted,"AUDITION / REFERENCE",true);txt(538,477,11,white,notes,true);
+  drawChopper();
+ }
  bool rawHit(float x,float y,unsigned& p)const{
   if(page==3){
    for(const auto& c:mutControls)if(inside(x,y,c.x-50,c.y-36,100,83)){p=rave93::MutStart+c.p;return true;}
   }else if(page==4){
-   for(unsigned r=0;r<4;++r)for(unsigned c=0;c<5;++c)if(inside(x,y,mixX[c],156+r*105,115,68)){p=mixIds(r,c);return true;}
+   for(const auto& c:pianoControls)if(inside(x,y,c.x-49,c.y-35,98,79)){p=rave93::PianoStart+c.p;return true;}
+   for(const auto& c:pianoMini)if(inside(x,y,c.x,c.y,151,35)){p=rave93::PianoStart+c.p;return true;}
+   if(inside(x,y,126,463,199,24)){p=rave93::PChop;return true;}
+  }else if(page==5){
+   for(unsigned r=0;r<rave93::LayerCount;++r)for(unsigned c=0;c<5;++c)if(inside(x,y,mixX[c],mixTop+12+r*mixStride,115,64)){p=mixIds(r,c);return true;}
    if(inside(x,y,335,566,570,32)){p=rave93::Master;return true;}
   }return false;
  }
  int stepHit(float x,float y)const{
-  if(page==3&&inside(x,y,26,525,976,65))return intClamp(int((x-26)/61),0,15);
+  if((page==3||page==4)&&inside(x,y,26,525,976,65))return intClamp(int((x-26)/61),0,15);
   return -1;
  }
  void drawMixer(){
   txt(24,112,17,white,"LAYER MIXER",true);
-  txt(1000,112,11,muted,"4 voices per layer / enabled layers play together",false,ALIGN_RIGHT);
-  for(unsigned r=0;r<4;++r){
-   float y=130+r*105;
-   box(20,y,984,98,panel,8);outline(20,y,984,98,edge,8);
+  txt(1000,112,11,muted,"A/B/C/M: 4 voices each  |  PIANO: 32 pitches",false,ALIGN_RIGHT);
+  for(unsigned r=0;r<rave93::LayerCount;++r){
+   float y=mixTop+r*mixStride;
+   box(20,y,984,78,panel,8);outline(20,y,984,78,edge,8);
    bool on=all[rave93::onParam[r]]>.5f;
-   txt(34,y+17,12,r==3?pink:aqua,pageNames[r],true);
-   button(220,y+7,80,27,on?"ON":"OFF",on,on?aqua:muted);
+   txt(34,y+12,12,r==4?yellow:r==3?pink:aqua,pageNames[r],true);
+   button(220,y+5,80,25,on?"ON":"OFF",on,on?aqua:muted);
    std::string title=r<3?catalog[int(all[rave93::legacyParam[r][Preset]])].name:
-     (all[rave93::MutStart+mutator::Morph]<=1?"ALPHA":all[rave93::MutStart+mutator::Morph]>=99?"STACK":"HYBRID");
-   txt(34,y+44,16,white,title,true);
-   button(34,y+65,105,25,"EDIT",false,r==3?pink:aqua);
+     r==4?piano::patches[pianoPreset()].name:(all[rave93::MutStart+mutator::Morph]<=1?"ALPHA":all[rave93::MutStart+mutator::Morph]>=99?"STACK":"HYBRID");
+   txt(34,y+35,14,white,title,true);
+   button(34,y+51,105,22,"EDIT",false,r==4?yellow:r==3?pink:aqua);
    for(unsigned c=0;c<5;++c){
     unsigned p=mixIds(r,c);float x=mixX[c],v=normalized(p);
-    txt(x+56,y+18,10,muted,mixNames[c],true,ALIGN_CENTER);
-    box(x,y+29,112,13,dark,3);box(x+2,y+31,108*v,9,c==4?purple:aqua,2);
-    txt(x+56,y+57,13,white,valueText(p),true,ALIGN_CENTER);
+    txt(x+56,y+15,10,muted,mixNames[c],true,ALIGN_CENTER);
+    box(x,y+26,112,13,dark,3);box(x+2,y+28,108*v,9,c==4?purple:aqua,2);
+    txt(x+56,y+51,13,white,valueText(p),true,ALIGN_CENTER);
    }
   }
   box(20,555,984,49,dark,7);outline(20,555,984,49,edge,7);
@@ -341,7 +412,7 @@ class Rave93UI final : public UI {
  void drawKeyboard(){
   txt(26,625,12,white,"MIDI / AUDITION KEYS",true);
   disc(212,625,4,aqua);txt(223,625,10,muted,page<3?"Input note":"Audition note");
-  if(page<3){disc(299,625,4,pink);txt(310,625,10,muted,"Generated pitches");}
+  if(page<3||page==4){disc(299,625,4,pink);txt(310,625,10,muted,"Generated pitches");}
   button(774,613,34,25,"-");txt(855,625,12,aqua,"OCT "+std::to_string(octave),true,ALIGN_CENTER);
   button(900,613,34,25,"+");button(942,613,56,25,"RELEASE",false,pink);
   std::array<bool,128> roots{},generated{};
@@ -352,7 +423,7 @@ class Rave93UI final : public UI {
    for(int i=0;i<chord.count;++i)if(chord.notes[i]>=0&&chord.notes[i]<128)generated[chord.notes[i]]=true;
   };
   if(page<3){for(const auto& v:live)mark(v);if(held>=0)mark({held,preset()});}
-  else if(held>=0&&held<128)roots[held]=true;
+  else if(held>=0&&held<128){roots[held]=true;if(page==4){const auto q=piano::voicing(held,pianoParams());for(unsigned i=0;i<q.count;++i)generated[q.notes[i]]=true;}}
   int root=60+12*octave;
   auto isRoot=[&](int n){return n>=0&&n<128&&roots[n];};
   auto isChord=[&](int n){return n>=0&&n<128&&generated[n];};
@@ -374,7 +445,7 @@ class Rave93UI final : public UI {
    if(n<=127&&(r||g))txt(x+keyW*.29f,keyY+32,10,bg,pitchName(n),true,ALIGN_CENTER);
   }
   txt(26,747,10,muted,"Audition plays all enabled layers within their key ranges.");
-  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.4.1 DEV",true,ALIGN_RIGHT);
+  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.5.0 DEV",true,ALIGN_RIGHT);
  }
 public:
  Rave93UI():UI(W,H,true){
@@ -395,6 +466,7 @@ protected:
    }
   }else{
    all[index]=rave93::validLayer(index,value);
+   if(index==rave93::PianoStart+piano::Preset)revealPiano();
    if(page<3){syncLegacy();if(index==mapped(Preset))reveal();}
   }
   repaint();
@@ -408,12 +480,12 @@ protected:
   txt(113,32,38,pink,"RAVE 93",true);
   txt(110,29,38,aqua,"RAVE 93",true);
   txt(113,63,12,white,"ROSS FADER  //  JUNGLE TECHNOLOGY",true);
-  for(unsigned i=0;i<5;++i)button(500+i*100,13,96,29,pageNames[i],page==i,i==3?pink:aqua);
-  if(page<4){bool on=all[rave93::onParam[page]]>.5f;button(500,49,96,26,on?"LAYER ON":"LAYER OFF",on,on?aqua:muted);
-   txt(610,62,11,muted,page==3?"Alpha / Stack / Hybrid":"160 factory sounds",false);}
-  else txt(500,62,11,muted,"Select and balance any combination of layers");
+  for(unsigned i=0;i<6;++i)button(tabX+i*tabStep,13,tabWidth,29,pageNames[i],page==i,i==4?yellow:i==3?pink:aqua);
+  if(page<5){bool on=all[rave93::onParam[page]]>.5f;button(tabX,49,tabWidth,26,on?"LAYER ON":"LAYER OFF",on,on?aqua:muted);
+   txt(520,62,11,muted,page==4?"6 PCM piano patches / 32 sounding pitches":page==3?"Alpha / Stack / Hybrid":"160 factory sounds",false);}
+  else txt(tabX,62,11,muted,"Select and balance any combination of layers");
   box(20,85,984,2,aqua,0);
-  if(page<3){drawBrowser();drawTone();}else if(page==3)drawMutator();else drawMixer();drawKeyboard();
+  if(page<3){drawBrowser();drawTone();}else if(page==3)drawMutator();else if(page==4)drawPiano();else drawMixer();drawKeyboard();
  }
  bool onMouse(const MouseEvent& e) override{
   const float x=e.pos.getX(),y=e.pos.getY();
@@ -423,8 +495,8 @@ protected:
    return false;
   }
   if(e.button==1){
-   for(unsigned i=0;i<5;++i)if(inside(x,y,500+i*100,13,96,29)){selectPage(i);return true;}
-   if(page<4&&inside(x,y,500,49,96,26)){singleRaw(rave93::onParam[page],1-all[rave93::onParam[page]]);return true;}
+   for(unsigned i=0;i<6;++i)if(inside(x,y,tabX+i*tabStep,13,tabWidth,29)){selectPage(i);return true;}
+   if(page<5&&inside(x,y,tabX,49,tabWidth,26)){singleRaw(rave93::onParam[page],1-all[rave93::onParam[page]]);return true;}
    if(inside(x,y,774,613,34,25)){endNote();octave=intClamp(octave-1,-5,4);example=60+12*octave;repaint();return true;}
    if(inside(x,y,900,613,34,25)){endNote();octave=intClamp(octave+1,-5,4);example=60+12*octave;repaint();return true;}
    if(inside(x,y,942,613,56,25)){endNote();return true;}
@@ -434,6 +506,7 @@ protected:
    unsigned p;
    if(rawHit(x,y,p)){
     if(e.button!=1){singleRaw(p,rave93::descriptor(p).def);return true;}
+    if(p==rave93::PianoStart+piano::Double){singleRaw(p,1-all[p]);return true;}
     startRaw(p,y);return true;
    }
    int i=stepHit(x,y);
@@ -445,10 +518,15 @@ protected:
       endNote();const auto f=mutator::factory(j);for(unsigned q=0;q<mutator::Count;++q)singleRaw(rave93::MutStart+q,f[q]);
       repaint();return true;
     }
-   }else for(unsigned r=0;r<4;++r){
-    const float top=130+r*105;
-    if(inside(x,y,220,top+7,80,27)){singleRaw(rave93::onParam[r],1-all[rave93::onParam[r]]);return true;}
-    if(inside(x,y,34,top+65,105,25)){selectPage(r);return true;}
+   }else if(page==4){
+    if(inside(x,y,30,137,298,20*int(piano::presetCount))){selectPiano(pianoFirst+int((y-137)/20));return true;}
+    if(inside(x,y,30,441,31,21)){pianoFirst=intClamp(pianoFirst-15,0,std::max(0,int(piano::presetCount)-15));repaint();return true;}
+    if(inside(x,y,65,441,31,21)){pianoFirst=intClamp(pianoFirst+15,0,std::max(0,int(piano::presetCount)-15));repaint();return true;}
+    for(unsigned i=0;i<piano::ChordCount;++i)if(inside(x,y,358+(i%7)*91,331+(i/7)*27,88,24)){singleRaw(rave93::PianoStart+piano::Chord,float(i));return true;}
+   }else for(unsigned r=0;r<rave93::LayerCount;++r){
+    const float top=mixTop+r*mixStride;
+    if(inside(x,y,220,top+5,80,25)){singleRaw(rave93::onParam[r],1-all[rave93::onParam[r]]);return true;}
+    if(inside(x,y,34,top+51,105,22)){selectPage(r);return true;}
    }
    return false;
   }
@@ -490,6 +568,7 @@ protected:
   if(dy==0)return false;
   if(page>=3){
    unsigned p;const int dir=dy>0?1:-1;
+   if(page==4&&inside(x,y,20,137,318,300)){pianoFirst=intClamp(pianoFirst-dir*3,0,std::max(0,int(piano::presetCount)-15));repaint();return true;}
    if(rawHit(x,y,p)){const auto d=rave93::descriptor(p);singleRaw(p,all[p]+dir*(d.integer?1.f:(d.hi-d.lo)/40.f));return true;}
    const int step=stepHit(x,y);if(step>=0){p=rave93::MutStart+mutator::Step1+unsigned(step);singleRaw(p,all[p]+dir*10);return true;}
    return false;

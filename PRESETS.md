@@ -189,3 +189,18 @@ MUTATOR's twelve original synthesis patches are selected on its editor page:
 
 Selecting a MUTATOR patch updates its sound parameters and shared chopper.
 Default layer A is enabled; B, C and MUTATOR are disabled.
+
+## v0.5.0 development candidate: PCM PIANO SYNDICATE MKIII
+
+| Preset | Character |
+| --- | --- |
+| REAL GRAND | Natural stereo piano, responsive velocity |
+| WAREHOUSE 91 | Bright house / rave hammer and punch |
+| DIGITAL RUSH | Bright, compact workstation-inspired piano |
+| HARDCORE PRESSURE | Hard, compressed, shorter hardcore stabs |
+| JAZZ CELLAR | Warmer jazz and minor/extended chord palette |
+| JUNGLE SAMPLER | Vintage lower-rate and reduced-bit character |
+
+All six use the separately licensed PCM sample bank. All chord modes and
+tone controls are shared. No commercial instrument ROMs or preset assets.
+See [PIANO_SYNDICATE.md](PIANO_SYNDICATE.md).

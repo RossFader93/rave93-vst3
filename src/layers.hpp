@@ -2,6 +2,7 @@
 #pragma once
 #include "engine.hpp"
 #include "mutator/engine.hpp"
+#include "piano/engine.hpp"
 #include <array>
 #include <algorithm>
 #include <cmath>
@@ -16,10 +17,14 @@ enum LayerParam : unsigned {
  ExtraFeedback=MutStart+mutator::Count,
  BVoice1=ExtraFeedback, BVoice2, BVoice3, BVoice4, BLastTrigger,
  CVoice1, CVoice2, CVoice3, CVoice4, CLastTrigger,
- AllCount
+ LegacyCount,
+ POn=LegacyCount, PGain, PPan, PLow, PHigh, PChop, PianoStart,
+ PianoReady=PianoStart+piano::Count, AllCount=PianoReady+1
 };
 static_assert(Count==11,"Do not move original parameter IDs");
 static_assert(MutStart==43,"Stable v0.4 parameter indices");
+static_assert(LegacyCount==94,"All v0.4.1 automation and telemetry IDs must remain unchanged");
+inline constexpr unsigned LayerCount=5;
 struct LayerDescriptor {const char* name;const char* symbol;const char* unit;float lo,hi,def;bool integer;};
 inline constexpr std::array<LayerDescriptor,MutStart-Count> layerDesc{{
  {"Layer A on","layer_a_on","",0,1,1,true},
@@ -57,21 +62,25 @@ inline constexpr std::array<LayerDescriptor,MutStart-Count> layerDesc{{
 }};
 inline constexpr unsigned legacyParam[3][6]={{Preset,Gain,Cutoff,Attack,Release,Space},
  {BPreset,BGain,BCutoff,BAttack,BRelease,BSpace},{CPreset,CGain,CCutoff,CAttack,CRelease,CSpace}};
-inline constexpr unsigned onParam[4]={AOn,BOn,COn,MOn};
-inline constexpr unsigned panParam[4]={APan,BPan,CPan,MPan};
-inline constexpr unsigned lowParam[4]={ALow,BLow,CLow,MLow};
-inline constexpr unsigned highParam[4]={AHigh,BHigh,CHigh,MHigh};
-inline constexpr unsigned chopParam[4]={AChop,BChop,CChop,MutStart+mutator::Chop};
-inline constexpr unsigned levelParam[4]={Gain,BGain,CGain,MutStart+mutator::Output};
+inline constexpr unsigned onParam[LayerCount]={AOn,BOn,COn,MOn,POn};
+inline constexpr unsigned panParam[LayerCount]={APan,BPan,CPan,MPan,PPan};
+inline constexpr unsigned lowParam[LayerCount]={ALow,BLow,CLow,MLow,PLow};
+inline constexpr unsigned highParam[LayerCount]={AHigh,BHigh,CHigh,MHigh,PHigh};
+inline constexpr unsigned chopParam[LayerCount]={AChop,BChop,CChop,MutStart+mutator::Chop,PChop};
+inline constexpr unsigned levelParam[LayerCount]={Gain,BGain,CGain,MutStart+mutator::Output,PGain};
 inline constexpr unsigned feedbackBase[3]={Voice1,BVoice1,CVoice1};
 inline bool isFeedback(unsigned p) noexcept {
- return (p>=InputCount&&p<Count)||(p>=ExtraFeedback&&p<AllCount);
+ return (p>=InputCount&&p<Count)||(p>=ExtraFeedback&&p<LegacyCount)||p==PianoReady;
 }
 inline LayerDescriptor descriptor(unsigned p) noexcept{
  if(p==Preset)return {"Factory Preset","preset","",0,159,0,true};
  if(p==Gain)return {"Output","output","%",0,100,100,false};
  if(p>=Cutoff&&p<=Space)return {"Offset","offset","",-100,100,0,true};
  if(p>=Count&&p<MutStart)return layerDesc[p-Count];
+ if(p>=PianoStart&&p<PianoReady){const auto& d=piano::desc[p-PianoStart];return {d.name,d.symbol,d.unit,d.lo,d.hi,d.def,d.integer};}
+ if(p>=POn&&p<PianoStart){
+  constexpr LayerDescriptor a[]={{"Piano on","piano_on","",0,1,0,true},{"Piano level","piano_level","%",0,100,65,false},{"Piano pan","piano_pan","%",-100,100,0,false},{"Piano lowest note","piano_low","",0,127,0,true},{"Piano highest note","piano_high","",0,127,127,true},{"Piano chop depth","piano_chop","%",0,100,0,false}};return a[p-POn];
+ }
  if(p>=MutStart&&p<ExtraFeedback){const auto& d=mutator::desc[p-MutStart];return {d.name,d.symbol,d.unit,d.lo,d.hi,d.def,d.integer};}
  return {"","", "",0,0,0,true};
 }
@@ -87,15 +96,16 @@ inline LayerValues layerDefaults() noexcept{
 class LayeredEngine {
  std::array<Engine,3> native;
  mutator::Engine mut;
+ piano::Engine pianoEngine;
  LayerValues p=layerDefaults();
- std::array<float,4> enabledGain{{1,0,0,0}},pan{};
- std::array<float,3> chopGain{{1,1,1}};
+ std::array<float,LayerCount> enabledGain{{1,0,0,0,0}},pan{};
+ std::array<float,4> chopGain{{1,1,1,1}};
  std::array<int,3> last{};
- std::array<Stereo,16> mutDelay{};
- unsigned delayPos=0,delayLen=0;
+ std::array<Stereo,16> mutDelay{},pianoDelay{};
+ unsigned delayPos=0,pianoDelayPos=0,delayLen=0;
  double sr=44100,tempo=140,beat=0;
  bool wasPlaying=false;
- float master=1,coef=.01f,gateCoef=.01f;
+ float master=1,pianoLevel=.65f,coef=.01f,gateCoef=.01f;
  void releaseLayer(unsigned layer) noexcept;
  void clearLayer(unsigned layer) noexcept;
  float stepLevel()const noexcept;
@@ -107,6 +117,9 @@ public:
  void transport(double bpm,bool playing,bool validPosition,double quarterBeat) noexcept;
  Stereo next() noexcept;
  VoiceFrame live(unsigned layer)const noexcept{return layer<3?native[layer].displayVoices():VoiceFrame{};}
+ bool loadPianoBank(const std::filesystem::path& path) noexcept{return pianoEngine.loadBank(path);}
+ bool pianoBankReady()const noexcept{return pianoEngine.bankReady();}
+ unsigned pianoHeld()const noexcept{return pianoEngine.heldVoices();}
  int lastTrigger(unsigned layer)const noexcept{return layer<3?last[layer]:0;}
 };
 }

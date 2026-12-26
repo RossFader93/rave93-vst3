@@ -2,7 +2,11 @@
 
 ## JUNGLE TECHNOLOGY
 
-**Windows 64-bit VST3 — Public Beta v0.4.1**
+**Windows 64-bit VST3 — v0.5.0 PIANO SYNDICATE development candidate**
+
+This branch adds a fifth independent stereo PCM piano layer, with six original sound designs, jazz chord voicing and shared chopping. The public release remains v0.4.1 until Windows CI and owner Cubase validation pass. [PIANO_SYNDICATE.md](PIANO_SYNDICATE.md) covers the new engine and sample bank. The rest of this README describes the validated v0.4.1 foundation.
+
+The new images are mock-rendered editor draw commands, not DAW screenshots.
 
 An original synthesiser inspired by early 1990s jungle and rave music.
 Four simultaneous sound layers combine atmospheric jungle pads, rave chords,
@@ -43,10 +47,10 @@ See [PRESETS.md](PRESETS.md) for the original native bank and MUTATOR patches.
 Windows x64, tested in Cubase by the project owner. Initial old-project
 compatibility, four-layer project recall, independent instances and offline WAV
 export passed. Other DAWs and operating systems have not been validated.
-This is an unsigned public beta.
+The prior v0.4.1 is an unsigned public beta; v0.5.0 is an unvalidated development candidate.
 
 The plugin retains its original identity and parameter IDs. A is enabled
-by default; B, C and MUTATOR are off. Back up your previous plugin and projects
+by default; B, C, MUTATOR and PIANO are off. Back up your previous plugin and projects
 before upgrading. Native layer chopping runs after its native effects;
 MUTATOR chopping precedes chorus and echo. The rhythmic clock follows host beat
 position when supplied, otherwise an internal 140 BPM clock. Each layer has its
@@ -64,7 +68,7 @@ and includes the pinned DPF and Pugl dependencies. The exact tested binary
 source revision and SHA-256 are in [TEST_RESULTS.txt](TEST_RESULTS.txt).
 See [LICENSING.md](LICENSING.md) for attribution and licence information.
 
-GPL-3.0-only.
+GPL-3.0-only code. New piano sample data: CC BY 3.0 (see LICENSING.md).
 
 ## Ross Fader Music
 

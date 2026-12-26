@@ -8,7 +8,7 @@ sustain loop metadata are ported directly from RAVE 93 v1.2.0; see the
 original repository's SOUND_LIBRARY.md for sound provenance. The note
 increment helper is adapted from FOMA platform/common.c. The source and
 notice remain available under the original GPL. No M-VAVE proprietary
-firmware, factory ROM, or external samples are bundled.
+firmware or factory ROM is bundled in the legacy engine. The new piano sample bank is separately licensed below.
 
 The DAW wrapper uses the DISTRHO Plugin Framework
 (https://github.com/DISTRHO/DPF), under its own permissive licence terms.
@@ -35,3 +35,19 @@ samples, recordings, or third-party instrument assets. Alpha/Juno-style
 references describe a synthesis inspiration, not an exact emulation or
 an affiliation with Roland. The original RAVE 93 asset notices above
 remain applicable. DPF and font notices remain unchanged.
+
+## PCM PIANO SYNDICATE MKIII
+
+The sampler, effects, user interface and six original patch definitions
+are GPL-3.0-only code. The three PCM bank files derive from Salamander
+Grand Piano V3 by Alexander Holm, remapped/FLAC distribution by kinwie.
+The sample data remains separately licensed under CC BY 3.0 Unported.
+Source: https://github.com/sfzinstruments/SalamanderGrandPiano
+Original: https://archive.org/details/SalamanderGrandPianoV3
+Licence: https://creativecommons.org/licenses/by/3.0/
+See LICENSES/Salamander-CC-BY-3.0.txt and resources/PIANO_SAMPLE_ATTRIBUTION.txt.
+The bank selects 30 roots, three velocities, resamples to 44.1 kHz
+16-bit stereo, trims starts and tapers truncated tails.
+Retain attribution and the full CC BY licence with every distribution.
+Source hashes and bank-generation scripts are included. No commercial
+hardware ROMs, preset content or third-party song recordings are used.

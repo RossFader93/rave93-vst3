@@ -28,14 +28,18 @@ protected:
  const char* getLabel() const override {return "RAVE93";}
  const char* getMaker() const override {return "Ross Fader";}
  const char* getLicense() const override {return "GPL-3.0-only";}
- uint32_t getVersion() const override {return d_version(0,4,1);}
+ uint32_t getVersion() const override {return d_version(0,5,0);}
  int64_t getUniqueId() const override {return d_cconst('R','F','9','3');}
- const char* getDescription() const override {return "Jungle technology: four-layer RAVE 93 native synthesiser with MUTATOR.";}
+ const char* getDescription() const override {return "Jungle technology: five-layer RAVE 93 native synthesiser with MUTATOR and PIANO SYNDICATE.";}
  const char* getHomePage() const override {return "https://rossfader93.github.io/rave93/";}
  void initParameter(uint32_t index,Parameter& p) override {
   static const char* names[]={"Factory Preset","Output","Cutoff Offset","Attack Offset","Release Offset","Space Offset"};
   static const char* symbols[]={"preset","output","cutoff_offset","attack_offset","release_offset","space_offset"};
   if(index>=rave93::AllCount)return;
+  if(index==rave93::PianoReady){
+   p.name="Piano sample bank ready";p.symbol="piano_bank_ready";p.hints=kParameterIsOutput|kParameterIsInteger;
+   p.ranges.def=0;p.ranges.min=0;p.ranges.max=1;return;
+  }
   if(index>=Count){
    if(rave93::isFeedback(index)){
     const unsigned k=index-rave93::ExtraFeedback;
@@ -45,14 +49,22 @@ protected:
     p.ranges.def=0;p.ranges.min=0;p.ranges.max=float(voice_display_max);return;
    }
    const auto d=rave93::descriptor(index);
-   const std::string name=index>=rave93::MutStart?std::string("MUTATOR ")+d.name:d.name;
-   const std::string symbol=index>=rave93::MutStart?std::string("mut_")+d.symbol:d.symbol;
+   const bool isPiano=index>=rave93::PianoStart;
+   const bool mut=index>=rave93::MutStart&&index<rave93::ExtraFeedback;
+   const std::string name=isPiano?std::string("PIANO ")+d.name:mut?std::string("MUTATOR ")+d.name:d.name;
+   const std::string symbol=isPiano?std::string("piano_")+d.symbol:mut?std::string("mut_")+d.symbol:d.symbol;
    p.name=name.c_str();p.symbol=symbol.c_str();p.unit=d.unit;
    p.hints=kParameterIsAutomatable|(d.integer?kParameterIsInteger:0);
    p.ranges.min=d.lo;p.ranges.max=d.hi;p.ranges.def=d.def;
    if(index==rave93::BPreset||index==rave93::CPreset){
     p.enumValues.count=160;p.enumValues.restrictedMode=true;p.enumValues.values=new ParameterEnumerationValue[160];
     for(unsigned i=0;i<160;++i){p.enumValues.values[i].value=float(i);p.enumValues.values[i].label=rave93::Engine::presetName(int(i));}
+   }else if(index==rave93::PianoStart+piano::Preset){
+    p.enumValues.count=piano::presetCount;p.enumValues.restrictedMode=true;p.enumValues.values=new ParameterEnumerationValue[piano::presetCount];
+    for(unsigned i=0;i<piano::presetCount;++i){p.enumValues.values[i].value=float(i);p.enumValues.values[i].label=piano::patches[i].name;}
+   }else if(index==rave93::PianoStart+piano::Chord){
+    p.enumValues.count=piano::ChordCount;p.enumValues.restrictedMode=true;p.enumValues.values=new ParameterEnumerationValue[piano::ChordCount];
+    for(unsigned i=0;i<piano::ChordCount;++i){p.enumValues.values[i].value=float(i);p.enumValues.values[i].label=piano::chordNames[i];}
    }else if(index==rave93::MutStart+mutator::Division){
     p.enumValues.count=6;p.enumValues.restrictedMode=true;p.enumValues.values=new ParameterEnumerationValue[6];
     for(unsigned i=0;i<6;++i){p.enumValues.values[i].value=float(i);p.enumValues.values[i].label=mutator::divisionNames[i];}
@@ -82,11 +94,25 @@ protected:
  void setParameterValue(uint32_t index,float value) override {if(index<rave93::AllCount&&!rave93::isFeedback(index))params[index].store(rave93::validLayer(index,value),std::memory_order_relaxed);}
  void clearFeedback() noexcept {for(unsigned i=0;i<rave93::AllCount;++i)if(rave93::isFeedback(i))params[i].store(0.0f,std::memory_order_relaxed);}
  void activate() override {
-  clearFeedback();const double sr=getSampleRate();engine.prepare(sr);update(true);
+  clearFeedback();
+  // Resource I/O occurs during activation, never in run().
+  if(!engine.pianoBankReady()){
+   try{
+    const char* bundle=getBundlePath();
+    if(bundle&&*bundle){
+     const auto base=std::filesystem::u8path(bundle);
+     for(const auto& dir:{base/"Contents"/"Resources",base/"Resources",base,base.parent_path()/"Resources",base.parent_path().parent_path()/"Resources"})
+      if(engine.loadPianoBank(dir))break;
+    }
+   }catch(...){}
+  }
+  const double sr=getSampleRate();engine.prepare(sr);update(true);
+  params[rave93::PianoReady].store(engine.pianoBankReady()?1.f:0.f,std::memory_order_relaxed);
   setLatency(sr==44100.0?0u:static_cast<uint32_t>(std::ceil(sr/44100.0)));
  }
  void deactivate() override {engine.reset();clearFeedback();}
  void run(const float**,float** outputs,uint32_t frames,const MidiEvent* ev,uint32_t count) override {
+  params[rave93::PianoReady].store(engine.pianoBankReady()?1.f:0.f,std::memory_order_relaxed);
   update();const auto& pos=getTimePosition();const auto& b=pos.bbt;
   const bool timing=b.valid&&b.ticksPerBeat>0&&b.beatsPerBar>0&&b.beatType>0;
   const double quarter=timing?((double(b.bar)-1)*b.beatsPerBar+(double(b.beat)-1)+b.tick/b.ticksPerBeat)*4./b.beatType:0.;
