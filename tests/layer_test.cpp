@@ -28,7 +28,51 @@ static void exact(double sr,int preset){
  }
  assert(original.displayVoices()==layered.live(0));
 }
+static void factorySelection(){
+ // Start with every editable parameter changed away from its default.
+ // The callback below is the same factory-selection path the editor uses.
+ for(unsigned layer:{0u,1u,2u,4u}){
+  const int count=layer==4?int(piano::presetCount):160;
+  for(int index=0;index<count;++index){
+   auto params=layerDefaults();
+   for(unsigned i=0;i<AllCount;++i)if(!isFeedback(i)){
+    const auto d=descriptor(i);params[i]=d.def==d.hi?d.lo:d.hi;
+   }
+   const auto before=params;
+   // Exercise both loading a new preset and reloading the same one.
+   for(int pass=0;pass<2;++pass){
+    if(pass==1){
+     if(layer==4){params[PianoStart+piano::Brightness]=75;params[PianoStart+piano::Chord]=piano::Minor9;}
+     else params[legacyParam[layer][Cutoff]]=75;
+    }
+    unsigned calls=0, last=AllCount;std::array<bool,AllCount> touched{};
+    const auto snapshot=params;
+    selectFactorySound(layer,index,[&](unsigned id,float v){
+     assert(id<AllCount&&!isFeedback(id)&&!touched[id]);
+     assert(v==validLayer(id,v));touched[id]=true;params[id]=v;++calls;last=id;
+    });
+    if(layer==4){
+     assert(calls==piano::Count&&last==PianoStart+piano::Preset);
+     for(unsigned j=0;j<piano::Count;++j){
+      assert(touched[PianoStart+j]);
+      assert(params[PianoStart+j]==(j==piano::Preset?float(index):piano::desc[j].def));
+     }
+    }else{
+     assert(calls==5&&last==legacyParam[layer][Preset]);
+     assert(params[last]==float(index));
+     for(unsigned j=Cutoff;j<=Space;++j){
+      const unsigned id=legacyParam[layer][j];
+      assert(touched[id]&&params[id]==descriptor(id).def);
+     }
+    }
+    for(unsigned i=0;i<AllCount;++i)if(!touched[i])assert(params[i]==snapshot[i]&&params[i]==before[i]);
+   }
+  }
+ }
+ std::cout<<"PASS factory reloads for all A/B/C and PCM presets; mixer, other layers and chopper unchanged\n";
+}
 int main(){
+ factorySelection();
  for(int i=0;i<160;++i)exact(44100,i);
  for(double sr:{48000.,96000.})for(int i:{0,12,128,144,159})exact(sr,i);
  std::cout<<"PASS exact (bitwise) old engine output with original offsets/gain: 160 presets at 44.1 kHz; five at 48/96 kHz\n";

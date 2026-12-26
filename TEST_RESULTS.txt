@@ -144,3 +144,12 @@ PASS: piano split, note-off after split change, piano chopper with
 PENDING: actual DPF Windows build, Cubase sound/latency verification,
          older-project recall, automation, export, memory and CPU in host.
 This is a development candidate. Do not replace the public release yet.
+
+RAVE93 Native v0.5.1 - factory preset selection fix
+Owner reported v0.5.0 piano playback sounds great in Cubase; reported that
+parameter edits persist after choosing another factory preset in the editor.
+PASS: factory selection helper resets all piano sound parameters, and
+      A/B/C tone offsets, for fresh and repeated selection; mixer controls,
+      other layers and shared chopper settings remain unchanged.
+PENDING: Windows CI and Cubase verification of the new UI preset selection
+         and project recall. No PCM bank or audio engine changes.

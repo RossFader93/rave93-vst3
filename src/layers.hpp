@@ -93,6 +93,24 @@ inline float validLayer(unsigned p,float v) noexcept{
 inline LayerValues layerDefaults() noexcept{
  LayerValues p{};for(unsigned i=0;i<AllCount;++i)if(!isFeedback(i))p[i]=descriptor(i).def;return p;
 }
+// Explicit factory selection from the editor only. Incoming host automation
+// and project restoration must retain the exact parameter values they supply.
+// Emit sound parameters, never mixer settings or the shared chopper pattern.
+template<class Emit>
+inline void selectFactorySound(unsigned layer,int index,Emit emit){
+ if(layer<3){
+  for(unsigned j=Cutoff;j<=Space;++j){
+   const unsigned p=legacyParam[layer][j];
+   emit(p,descriptor(p).def);
+  }
+  const unsigned p=legacyParam[layer][Preset];
+  emit(p,validLayer(p,float(index)));
+ }else if(layer==4){
+  const auto factory=piano::defaults();
+  for(unsigned j=piano::Hammer;j<piano::Count;++j)emit(PianoStart+j,factory[j]);
+  emit(PianoStart+piano::Preset,piano::valid(piano::Preset,float(index)));
+ }
+}
 class LayeredEngine {
  std::array<Engine,3> native;
  mutator::Engine mut;

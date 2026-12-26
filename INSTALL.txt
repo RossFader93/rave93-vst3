@@ -1,5 +1,5 @@
 ﻿ROSS FADER // RAVE 93 NATIVE
-Version 0.5.0 - PCM PIANO SYNDICATE MKIII development candidate
+Version 0.5.1 - PCM PIANO SYNDICATE MKIII development candidate
 
 IMPORTANT: Not a public release. Preserve v0.4.1 and test a backup project.
 See PIANO_SYNDICATE.md for fifth-layer operation and validation steps.

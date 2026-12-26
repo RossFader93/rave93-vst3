@@ -1,4 +1,4 @@
-# RAVE93 Native v0.5.0 — PCM PIANO SYNDICATE MKIII
+# RAVE93 Native v0.5.1 — PCM PIANO SYNDICATE MKIII
 
 Development candidate based on the approved v0.4.1 source. No Pattern Machine.
 The piano sounds are based on the six approved MKIII offline auditions.
@@ -24,7 +24,15 @@ The piano sounds are based on the six approved MKIII offline auditions.
 Enable PIANO from the layer tabs or mixer. To audition only the piano,
 disable A/B/C and MUTATOR. Choose a preset. SINGLE is the default chord mode:
 play your own chords, or select a chord type for a one-key voicing.
-All tone offsets start at zero relative to their factory sound.
+Clicking a piano factory preset (including the current one) restores its
+12 tone/FX offsets to zero relative to its own factory sound, restores
+100% velocity response, SINGLE chord mode, close voicing, zero inversions,
+sub octave off and the original custom intervals. Mixer level, pan,
+on/off, split and chop depth do not change. The shared chopper settings
+are not changed. A/B/C factory selection similarly resets its four tone
+offsets. MUTATOR factory selection retains its existing full-patch behavior.
+Host parameter automation and project recall continue to set parameters
+independently; they do not implicitly clear saved/automated edits.
 Use the MUTATOR or PIANO page to edit the shared chopper steps, division,
 swing and gate. Chopper depth can be set independently in the mixer.
 The piano chopper precedes its spatial effects, so tails may ring through.

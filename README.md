@@ -2,9 +2,9 @@
 
 ## JUNGLE TECHNOLOGY
 
-**Windows 64-bit VST3 — v0.5.0 PIANO SYNDICATE development candidate**
+**Windows 64-bit VST3 — v0.5.1 PIANO SYNDICATE development candidate**
 
-This branch adds a fifth independent stereo PCM piano layer, with six original sound designs, jazz chord voicing and shared chopping. The public release remains v0.4.1 until Windows CI and owner Cubase validation pass. [PIANO_SYNDICATE.md](PIANO_SYNDICATE.md) covers the new engine and sample bank. The rest of this README describes the validated v0.4.1 foundation.
+This branch adds a fifth independent stereo PCM piano layer, with six original sound designs, jazz chord voicing and shared chopping. The public release remains v0.4.1 until Windows CI and owner Cubase validation pass. [PIANO_SYNDICATE.md](PIANO_SYNDICATE.md) covers the new engine and sample bank. The rest of this README describes the validated v0.4.1 foundation. Clicking a factory preset in A/B/C or PIANO restores its sound settings, while preserving mixer controls and chopper configuration.
 
 The new images are mock-rendered editor draw commands, not DAW screenshots.
 
@@ -47,7 +47,7 @@ See [PRESETS.md](PRESETS.md) for the original native bank and MUTATOR patches.
 Windows x64, tested in Cubase by the project owner. Initial old-project
 compatibility, four-layer project recall, independent instances and offline WAV
 export passed. Other DAWs and operating systems have not been validated.
-The prior v0.4.1 is an unsigned public beta; v0.5.0 is an unvalidated development candidate.
+The prior v0.4.1 is an unsigned public beta. The owner confirmed playback of v0.5.0 in Cubase; v0.5.1 is a development candidate with a factory preset reset fix.
 
 The plugin retains its original identity and parameter IDs. A is enabled
 by default; B, C, MUTATOR and PIANO are off. Back up your previous plugin and projects

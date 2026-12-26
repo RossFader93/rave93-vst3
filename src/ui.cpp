@@ -126,7 +126,13 @@ class Rave93UI final : public UI {
  }
  void startRaw(unsigned p,float y){directDrag=true;drag=int(p);dragY=y;dragValue=all[p];editParameter(p,true);}
  void startLegacy(unsigned p,float y){directDrag=false;drag=int(p);dragY=y;dragValue=values[p];editParameter(mapped(p),true);}
- void select(int n){endNote();single(Preset,float(intClamp(n,0,159)));}
+ void loadFactory(unsigned layer,int preset){
+  endNote();
+  rave93::selectFactorySound(layer,preset,[this](unsigned id,float value){
+   if(all[id]!=value)singleRaw(id,value);
+  });
+ }
+ void select(int n){loadFactory(page,n);}
  void stepPreset(int direction){
   if(!filterCount)return;
   int pos=-1;for(int i=0;i<filterCount;++i)if(filtered[i]==preset()){pos=i;break;}
@@ -319,7 +325,7 @@ class Rave93UI final : public UI {
   piano::Params p{};for(unsigned i=0;i<piano::Count;++i)p[i]=all[rave93::PianoStart+i];return p;
  }
  void revealPiano(){const int p=pianoPreset();if(p<pianoFirst)pianoFirst=p;else if(p>=pianoFirst+15)pianoFirst=p-14;pianoFirst=intClamp(pianoFirst,0,std::max(0,int(piano::presetCount)-15));}
- void selectPiano(int p){endNote();singleRaw(rave93::PianoStart+piano::Preset,float(intClamp(p,0,int(piano::presetCount)-1)));revealPiano();}
+ void selectPiano(int p){loadFactory(4,p);revealPiano();}
  void drawPiano(){
   box(20,102,318,385,panel,8);outline(20,102,318,385,edge,8);
   txt(32,118,12,yellow,"PIANO SYNDICATE",true);txt(326,118,10,muted,"6 / FACTORY",false,ALIGN_RIGHT);
@@ -336,7 +342,7 @@ class Rave93UI final : public UI {
   txt(42,283,11,all[rave93::PianoReady]>.5f?aqua:pink,all[rave93::PianoReady]>.5f?"PCM BANK READY":"PCM BANK NOT READY",true);
   txt(42,307,10,muted,"90 stereo samples / 3 velocity layers");
   txt(42,328,10,muted,"30 sampled notes across the keyboard");
-  txt(42,451,10,muted,"Click a preset to load");
+  txt(42,451,10,muted,"Click to load factory settings");
   txt(31,476,10,purple,"CHOP DEPTH",true);
   box(133,469,138,13,dark,3);box(135,471,134*normalized(rave93::PChop),9,purple,2);
   txt(319,476,11,white,valueText(rave93::PChop),true,ALIGN_RIGHT);
@@ -445,7 +451,7 @@ class Rave93UI final : public UI {
    if(n<=127&&(r||g))txt(x+keyW*.29f,keyY+32,10,bg,pitchName(n),true,ALIGN_CENTER);
   }
   txt(26,747,10,muted,"Audition plays all enabled layers within their key ranges.");
-  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.5.0 DEV",true,ALIGN_RIGHT);
+  txt(998,747,10,muted,"RAVE 93 NATIVE  v0.5.1 DEV",true,ALIGN_RIGHT);
  }
 public:
  Rave93UI():UI(W,H,true){

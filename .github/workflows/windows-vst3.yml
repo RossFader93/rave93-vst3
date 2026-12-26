@@ -63,6 +63,6 @@ jobs:
           sha256sum dist/RAVE93Native.vst3/Contents/x86_64-win/RAVE93Native.vst3 dist/RAVE93Native.vst3/Contents/Resources/*.pcm > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RAVE93Native-v0.5.0-Windows-x64-PCM-CANDIDATE
+          name: RAVE93Native-v0.5.1-Windows-x64-PCM-CANDIDATE
           path: dist/
           if-no-files-found: error
