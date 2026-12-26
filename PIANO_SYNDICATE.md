@@ -1,6 +1,6 @@
 # RAVE93 Native v0.5.1 — PCM PIANO SYNDICATE MKIII
 
-Development candidate based on the approved v0.4.1 source. No Pattern Machine.
+Windows x64 public beta based on the v0.4.1 foundation. No Pattern Machine.
 The piano sounds are based on the six approved MKIII offline auditions.
 
 ## The engine
@@ -59,12 +59,14 @@ versions may change generated PCM bytes. The delivered bank hashes pin the
 exact tested output. The approved audition used offline processing; the native
 engine implements comparable real-time processing, not a bit-identical render.
 
-## Validation before release
-1. Confirm Windows CI is green and extract the complete artifact.
+## Validation and troubleshooting
+1. Download the official release ZIP and verify its SHA-256.
 2. Back up v0.4.1 outside VST3 scan paths; install the complete new bundle.
 3. Create a fresh Cubase project. Enable PIANO; check PCM BANK READY.
 4. Solo and audition all six sounds; play low/high notes and soft/loud notes.
 5. Check extended chords, sustain, mixer layers, chop with MUTATOR off,
    and saved project reload. Test old project copies and offline WAV export.
 6. Check memory and CPU, quality at normal project sample rates, and
-   independent instances. Report problems before publishing any release.
+   independent instances. Report issues with your OS, DAW and sample rate.
+The owner confirmed piano playback, factory preset reset, mixer settings
+and saved-project recall in Cubase. See TEST_RESULTS.txt for exact scope.

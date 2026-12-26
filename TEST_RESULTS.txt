@@ -153,3 +153,26 @@ PASS: factory selection helper resets all piano sound parameters, and
       other layers and shared chopper settings remain unchanged.
 PENDING: Windows CI and Cubase verification of the new UI preset selection
          and project recall. No PCM bank or audio engine changes.
+
+RAVE93 Native v0.5.1 - Windows public beta owner validation
+Date: 2026-12-27
+PASS: Windows CI succeeded; downloaded binary and all three bank hashes
+      recorded in the build manifest. Release packaging verifies the
+      exact candidate again.
+PASS (owner report): PCM piano playback in Cubase; all six sounds accepted.
+PASS (owner report): selecting a factory preset restores sound parameters;
+      mixer values retained and saved-project recall confirmed.
+PASS (local regression): factory reloads for all native and PCM presets,
+      legacy bitwise output, MUTATOR solo identity and five-layer tests.
+PENDING: macOS/Linux and non-Cubase hosts; exhaustive host automation,
+      CPU/memory benchmarks, older project recall and offline export
+      on v0.5.1 specifically. Earlier v0.4.1 reports remain historical.
+Exact tested Windows build:
+Source commit: 718b21198e81b75cf15bad4d44fdf3f26f55cc53
+VST3 binary SHA-256:
+86b1aeac0a2eb8407845795dc7963c3a2069d792f840c5ee624ee7dfc28fdf42
+Artifact: RAVE93Native-v0.5.1-Windows-x64-PCM-CANDIDATE
+DPF: 4238e1c7f0351bbe488d79f0899c540543ac7583
+Pugl: 5e2621d714ddf1cb0f86e852f8ba5dffe04aa3a3
+Preserve binary/source pairing. Release documentation and experimental Mac
+workflow are subsequent changes, not part of the tested Windows binary.

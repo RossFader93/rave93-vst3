@@ -1,34 +1,48 @@
-# RAVE 93 Native v0.4.1 — Public Beta
+# RAVE93 Native v0.5.1 — PIANO SYNDICATE public beta
 
 ROSS FADER // RAVE 93 // JUNGLE TECHNOLOGY
 
-An independent four-layer jungle and rave synthesiser for Windows x64 VST3.
+A free, open-source five-layer jungle and rave VST3 instrument for Windows x64.
+The original native sounds and MUTATOR hoovers now share the instrument
+with a dedicated stereo PCM piano engine.
 
-## New instrument features
+## New in v0.5.0 / v0.5.1
 
-- Layers A, B and C: three independent instances of the original 160-preset bank.
-- MUTATOR: an original PWM saw/pulse and detuned saw-stack engine, continuously morphable.
-- Twelve MUTATOR factory starting patches, including MENTASM 91, DARK MENTASM, MUTATED MENTASM and MENTASM CHOP.
-- Pitch contour, PWM, filter, drive, stereo chorus and ping-pong echo.
-- Four MIDI voices per layer, 16 total when all are enabled.
-- Independent layer level, stereo balance, on/off, MIDI key range and chop depth.
-- Shared tempo-synchronised 16-step chopper with swing and gate length. Native pads, stabs, chords and bass can be chopped even with MUTATOR disabled.
-- Retains original preset search, keyboard audition and live native layer chord display.
+- PIANO SYNDICATE MKIII: REAL GRAND, WAREHOUSE 91, DIGITAL RUSH,
+  HARDCORE PRESSURE, JAZZ CELLAR and JUNGLE SAMPLER.
+- 90 sampled isolated piano notes, three playing strengths, 30 sampled
+  keyboard positions, 32 sounding pitches and MIDI sustain.
+- 14 chord modes, including extended jazz voicings, custom intervals,
+  inversions, spread and octave doubling.
+- Piano tone shaping, saturation, detune, stereo effects, vintage crunch,
+  tempo echo and independent chop depth.
+- v0.5.1 fixes factory selection: PIANO reloads sound/voicing controls;
+  A/B/C reset tone offsets. Mixer controls and shared rhythm are retained.
+  The existing MUTATOR patch-load behavior is unchanged.
+- A/B/C retain the 160 original presets; MUTATOR retains its 12 starting
+  patches, including four dedicated Mentasm-style variations.
 
-## Upgrade and compatibility
+## Install and compatibility
 
-Windows x64 VST3, unsigned public beta. The owner tested this build in Cubase:
-plugin playback, four-layer project recall, independent instances, offline
-WAV export and older v0.3.0 project compatibility passed. The original
-plugin identity and first eleven parameter IDs are retained. New layers
-default to off, so only Layer A plays unless enabled.
+The owner confirmed piano playback, preset reset, mixer settings and
+saved-project recall in Windows Cubase. Windows x64 only, unsigned public
+beta; no macOS binary is included. Other hosts and OSes are unvalidated.
+The original plugin identity and parameter IDs are unchanged. PIANO is
+disabled by default on a fresh instance.
 
-Take a backup before upgrading. See INSTALL.txt for instructions and
-TEST_RESULTS.txt for the exact tested source and VST3 binary hash.
-Other hosts and macOS/Linux are not validated; broad automation and
-host-tempo edge cases have not been exhaustively tested.
+Back up the previous bundle outside VST scan locations and your projects.
+Extract the complete ZIP, copy the *entire* RAVE93Native.vst3 bundle to
+C:\Program Files\Common Files\VST3 and reopen the DAW. Never remove
+Contents/Resources; it contains the required piano data and licences.
 
-MUTATOR waveforms are an original mathematical synthesis implementation,
-inspired by classic early rave techniques, not an exact Roland emulation.
-GPL-3.0-only. Complete corresponding source and licence notices accompany
-the Windows binary release.
+See the exact build and hash in TEST_RESULTS.txt, the instructions in
+INSTALL.txt, and the complete source archive for corresponding sources.
+Mac candidate workflow is experimental and requires real Mac testing;
+there is no Mac download for this release.
+
+## Licences and provenance
+
+GPL-3.0-only code; piano sample data CC BY 3.0 (Salamander Grand Piano V3,
+Alexander Holm, SFZ/FLAC remapping by kinwie). Attribution and licence
+included. Original piano sound designs and synthesis, not commercial
+ROMs or factory-preset copies. No Pattern Machine.

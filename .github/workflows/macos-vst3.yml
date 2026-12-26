@@ -1,0 +1,71 @@
+name: Native VST3 experimental candidate (macOS Universal)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run core tests natively
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVE93_BUILD_VST3=OFF
+          cmake --build build-core
+          ctest --test-dir build-core --output-on-failure
+      - name: Fetch pinned DPF
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/DISTRHO/DPF.git DPF
+          git -C DPF checkout --detach 4238e1c7f0351bbe488d79f0899c540543ac7583
+          git -C DPF submodule update --init --recursive
+      - name: Build both Intel and Apple Silicon VST3 slices
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          cmake --build build --target RAVE93Native-vst3
+      - name: Verify bundle, architectures and resource data
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle=build/bin/RAVE93Native.vst3
+          binary="$bundle/Contents/MacOS/RAVE93Native"
+          test -f "$bundle/Contents/Info.plist"
+          test -f "$binary"
+          lipo -info "$binary"
+          lipo -verify_arch x86_64 arm64 "$binary"
+          (cd "$bundle/Contents/Resources" && shasum -a 256 -c ../../../../../resources/PIANO_BANK_SHA256.txt)
+          test -f "$bundle/Contents/Resources/PIANO_SAMPLE_ATTRIBUTION.txt"
+          test -f "$bundle/Contents/Resources/Salamander-CC-BY-3.0.txt"
+          # Ad hoc for local testing only; NOT Developer ID signed or notarized.
+          codesign --force --sign - "$bundle"
+          codesign --verify --strict --verbose=2 "$bundle"
+      - name: Package experimental candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ditto build/bin/RAVE93Native.vst3 dist/RAVE93Native.vst3
+          cp README.md LICENSE LICENSING.md INSTALL.txt PRESETS.md TEST_RESULTS.txt PIANO_SYNDICATE.md RELEASE_NOTES.md MACOS_TESTING.md dist/
+          cp LICENSES/DejaVu.txt dist/DejaVu-LICENSE.txt
+          cp LICENSES/Salamander-CC-BY-3.0.txt resources/PIANO_SAMPLE_ATTRIBUTION.txt dist/
+          git rev-parse HEAD > dist/BUILD_SOURCE_COMMIT.txt
+          git -C DPF rev-parse HEAD > dist/DPF_REVISION.txt
+          git -C DPF submodule status --recursive >> dist/DPF_REVISION.txt
+          find DPF -maxdepth 1 -iname 'license*' -exec cp {} dist/DPF-LICENSE.txt \;
+          (cd dist && shasum -a 256 RAVE93Native.vst3/Contents/MacOS/RAVE93Native RAVE93Native.vst3/Contents/Resources/*.pcm > SHA256SUMS.txt)
+          # Archive the bundle before uploading to preserve Unix executable permissions.
+          ditto -c -k --sequesterRsrc dist RAVE93Native-v0.5.1-macOS-Universal-EXPERIMENTAL.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAVE93Native-v0.5.1-macOS-Universal-EXPERIMENTAL
+          path: RAVE93Native-v0.5.1-macOS-Universal-EXPERIMENTAL.zip
+          if-no-files-found: error

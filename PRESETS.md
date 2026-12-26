@@ -188,9 +188,9 @@ MUTATOR's twelve original synthesis patches are selected on its editor page:
 | MENTASM CHOP | Mentasm-style oscillator, shared syncopated 16-step chopper |
 
 Selecting a MUTATOR patch updates its sound parameters and shared chopper.
-Default layer A is enabled; B, C and MUTATOR are disabled.
+Default layer A is enabled; B, C, MUTATOR and PIANO are disabled.
 
-## v0.5.1 development candidate: PCM PIANO SYNDICATE MKIII
+## v0.5.1: PCM PIANO SYNDICATE MKIII
 
 | Preset | Character |
 | --- | --- |

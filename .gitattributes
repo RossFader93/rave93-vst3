@@ -1,0 +1,4 @@
+# Preserve PDF byte offsets and binary media across Git checkouts.
+*.pdf binary
+*.webp binary
+*.pcm binary
